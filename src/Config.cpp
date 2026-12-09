@@ -22,9 +22,10 @@ namespace Config
 		g_s.goldMinor = std::clamp(ReadInt("Stipend", "GoldMinorHold", d.goldMinor), 0, 10000);
 		g_s.payday = std::clamp(ReadInt("Stipend", "Payday", d.payday), 0, 6);
 		g_s.backPayWeeks = std::clamp(ReadInt("Stipend", "BackPayWeeks", d.backPayWeeks), 1, 52);
+		g_s.byCourier = ReadInt("Stipend", "Courier", d.byCourier ? 1 : 0) != 0;
 		g_s.msgSent = ReadInt("Messages", "Sent", d.msgSent ? 1 : 0) != 0;
-		spdlog::info("Settings: {} gold a week from a major hold, {} from a minor one, paid each {}, up to {} weeks of back pay",
-			g_s.goldMajor, g_s.goldMinor, kDays[g_s.payday], g_s.backPayWeeks);
+		spdlog::info("Settings: {} gold a week from a major hold, {} from a minor one, paid each {} {}, up to {} weeks of back pay",
+			g_s.goldMajor, g_s.goldMinor, kDays[g_s.payday], g_s.byCourier ? "by courier" : "straight to you", g_s.backPayWeeks);
 	}
 
 	void Save()
@@ -34,6 +35,7 @@ namespace Config
 		Write("Stipend", "GoldMinorHold", std::to_string(g_s.goldMinor));
 		Write("Stipend", "Payday", std::to_string(g_s.payday));
 		Write("Stipend", "BackPayWeeks", std::to_string(g_s.backPayWeeks));
+		Write("Stipend", "Courier", g_s.byCourier ? "1" : "0");
 		Write("Messages", "Sent", g_s.msgSent ? "1" : "0");
 	}
 

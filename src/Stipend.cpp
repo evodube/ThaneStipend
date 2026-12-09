@@ -210,34 +210,58 @@ namespace Stipend
 
 		int Weekly(const EspIds::Hold& h) { return h.majorHold ? Config::Get().goldMajor : Config::Get().goldMinor; }
 
-		// hold a_i's letter and a_weeks of its stipend to the courier (g_mtx held)
-		bool Send(std::size_t a_i, int a_weeks)
+		// a_weeks of hold a_i's stipend (g_mtx held): by courier with the ruling Jarl's letter, or straight into your purse.
+		// The gold paid; -1 if nothing went.
+		int Send(std::size_t a_i, int a_weeks)
 		{
 			const auto& h = kHolds[a_i];
 			const auto  side = g_now[a_i].side;
 			const int   gold = Weekly(h) * a_weeks;
-			auto*       letter = g_letters[a_i][side] ? g_letters[a_i][side] : g_letters[a_i][0];
-			const bool  sent = CourierAdd(letter, 1);
-			if (gold > 0) {
-				CourierAdd(g_gold, gold);
-				g_state[a_i].paid += gold;
+			const char* jarl = side == 1 ? h.sons.name : h.imp.name;
+			if (Config::Get().byCourier) {
+				auto* letter = g_letters[a_i][side] ? g_letters[a_i][side] : g_letters[a_i][0];
+				if (!CourierAdd(letter, 1)) {
+					return -1;
+				}
+				if (gold > 0) {
+					CourierAdd(g_gold, gold);
+				}
+				spdlog::info("Stipend: {} sends {} gold ({} week{}) by courier with {}'s letter", h.title, gold, a_weeks, a_weeks == 1 ? "" : "s", jarl);
+			} else {
+				auto* player = RE::PlayerCharacter::GetSingleton();
+				auto* coin = g_gold ? g_gold->As<RE::TESBoundObject>() : nullptr;
+				if (!player || !coin || gold <= 0) {
+					return -1;
+				}
+				player->AddObjectToContainer(coin, nullptr, gold, nullptr);
+				spdlog::info("Stipend: {} pays {} gold ({} week{}) straight to you", h.title, gold, a_weeks, a_weeks == 1 ? "" : "s");
 			}
-			spdlog::info("Stipend: {} sends {} gold ({} week{}) with {}'s letter", h.title, gold, a_weeks, a_weeks == 1 ? "" : "s",
-				side == 1 ? h.sons.name : h.imp.name);
-			return sent;
+			g_state[a_i].paid += gold;
+			return gold;
 		}
 
-		void Announce(const std::vector<const char*>& a_holds)
+		void Announce(const std::vector<const char*>& a_holds, int a_gold)
 		{
 			if (a_holds.empty() || !Config::Get().msgSent) {
 				return;
 			}
-			if (a_holds.size() == 1) {
-				Notify(fmt::format("Your stipend from {} is on its way by courier.", a_holds[0]));
-			} else if (a_holds.size() == 2) {
-				Notify(fmt::format("Your stipends from {} and {} are on their way by courier.", a_holds[0], a_holds[1]));
+			const auto n = a_holds.size();
+			if (Config::Get().byCourier) {
+				if (n == 1) {
+					Notify(fmt::format("Your stipend from {} is on its way by courier.", a_holds[0]));
+				} else if (n == 2) {
+					Notify(fmt::format("Your stipends from {} and {} are on their way by courier.", a_holds[0], a_holds[1]));
+				} else {
+					Notify(fmt::format("Your stipends from {} holds are on their way by courier.", n));
+				}
 			} else {
-				Notify(fmt::format("Your stipends from {} holds are on their way by courier.", a_holds.size()));
+				if (n == 1) {
+					Notify(fmt::format("Your stipend from {}: {} gold.", a_holds[0], a_gold));
+				} else if (n == 2) {
+					Notify(fmt::format("Your stipends from {} and {}: {} gold.", a_holds[0], a_holds[1], a_gold));
+				} else {
+					Notify(fmt::format("Your stipends from {} holds: {} gold.", n, a_gold));
+				}
 			}
 		}
 
@@ -297,6 +321,7 @@ namespace Stipend
 			// every payday since the last check: one when playing on, more when slept / waited through
 			const int paydays = 1 + static_cast<int>(std::floor((now - g_nextPay) / 7.0f));
 			std::vector<const char*> sent;
+			int                      total = 0;
 			for (std::size_t i = 0; i < kHoldCount; ++i) {
 				const auto& s = g_state[i];
 				if (!g_now[i].thane || s.since < 0.0f) {
@@ -307,14 +332,15 @@ namespace Stipend
 					owed += (g_nextPay + 7.0f * static_cast<float>(k) > s.since) ? 1 : 0;
 				}
 				owed = (std::min)(owed, Config::Get().backPayWeeks);
-				if (owed > 0 && Send(i, owed)) {
+				if (const int gold = owed > 0 ? Send(i, owed) : -1; gold >= 0) {
 					sent.push_back(kHolds[i].name);
+					total += gold;
 				}
 			}
 			g_nextPay += 7.0f * static_cast<float>(paydays);
 			spdlog::info("Payday (day {:.2f}, {} payday{}): {} hold{} paid; next payday day {:.2f}", now, paydays, paydays == 1 ? "" : "s",
 				sent.size(), sent.size() == 1 ? "" : "s", g_nextPay);
-			Announce(sent);
+			Announce(sent, total);
 		}
 
 		void TickLoop()
@@ -461,11 +487,13 @@ namespace Stipend
 				return;
 			}
 			std::vector<const char*> sent;
+			int                      total = 0;
 			{
 				std::lock_guard lk(g_mtx);
 				for (std::size_t i = 0; i < kHoldCount; ++i) {
-					if (g_now[i].thane && Send(i, 1)) {
+					if (const int gold = g_now[i].thane ? Send(i, 1) : -1; gold >= 0) {
 						sent.push_back(kHolds[i].name);
+						total += gold;
 					}
 				}
 			}
@@ -473,7 +501,7 @@ namespace Stipend
 			if (sent.empty()) {
 				Notify("You aren't Thane of any hold yet.");
 			}
-			Announce(sent);
+			Announce(sent, total);
 		});
 	}
 

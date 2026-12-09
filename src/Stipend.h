@@ -2,7 +2,8 @@
 // Copyright (C) 2026 evodube. GPL-3.0 (LICENSE.txt).
 //
 // Each payday (Morndas by default, from 8 in the morning) every hold where you're Thane right now pays you its stipend:
-// the game's own courier (WICourier) brings the gold with a letter from the Jarl who rules the hold.
+// the game's own courier (WICourier) brings the gold with a letter from the Jarl who rules the hold, or (Courier off)
+// the gold goes straight into your purse.
 //
 //   - Thane: the game's own flags, the ones the guards check before pardoning a Thane's bounty
 //     (FavorJarlsMakeFriendsScript.<Hold>ImpGetOutofJail / <Hold>SonsGetOutofJail, 1 or 2 once named Thane). Which one
@@ -35,6 +36,6 @@ namespace Stipend
 	Status Snapshot();  // (any thread)
 
 	// From the menu (any thread): done on the game's thread
-	void PayNow();            // a week's stipend from every hold where you're Thane, now (paydays unchanged)
+	void PayNow();            // a week's stipend from every hold where you're Thane, now, the chosen way (paydays unchanged)
 	void PaydayChanged();     // the payday setting changed: the next payday moves to that day
 }

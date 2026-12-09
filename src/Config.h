@@ -13,8 +13,9 @@ namespace Config
 		int  goldMinor = 50;    // from a minor hold (Falkreath, Hjaalmarch, the Pale, Winterhold)
 		int  payday = 1;        // the day of the week it's paid: 0 Sundas, 1 Morndas ... 6 Loredas
 		int  backPayWeeks = 4;  // most weeks paid at once for paydays missed while away (sleeping, waiting, a long trip)
+		bool byCourier = true;  // the courier brings the gold and the Jarl's letter; off: the gold goes straight to you
 		// [Messages]
-		bool msgSent = true;    // "Your stipend from Whiterun is on its way by courier."
+		bool msgSent = true;    // "Your stipend from Whiterun is on its way by courier." / "Your stipend from Whiterun: 100 gold."
 	};
 
 	inline constexpr std::array<const char*, 7> kDays{ "Sundas", "Morndas", "Tirdas", "Middas", "Turdas", "Fredas", "Loredas" };

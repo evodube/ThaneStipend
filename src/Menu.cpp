@@ -3,7 +3,7 @@
 //
 // SKSE Menu Framework: "Thane Stipend" with two pages.
 //   Holds    - each hold: its Jarl, whether you're its Thane, its weekly stipend and what it's paid so far; the next payday
-//   Settings - the stipends, the payday, back pay, the message; saved to ThaneStipend.ini as they change
+//   Settings - the stipends, courier or straight to you, the payday, back pay, the message; saved to ThaneStipend.ini as they change
 #include "Menu.h"
 #include "Config.h"
 #include "Stipend.h"
@@ -98,7 +98,8 @@ namespace Menu
 			if (UI::Button("Send a week's stipend now")) {
 				Stipend::PayNow();
 			}
-			Hint("A week's stipend from every hold where you're Thane, by courier, on top of the usual paydays.");
+			Hint(Config::Get().byCourier ? "A week's stipend from every hold where you're Thane, by courier, on top of the usual paydays."
+			                             : "A week's stipend from every hold where you're Thane, straight to you, on top of the usual paydays.");
 		}
 
 		void __stdcall SettingsPage()
@@ -112,17 +113,23 @@ namespace Menu
 			c |= UI::SliderInt("Gold a week: minor hold", &v.goldMinor, 0, 1000);
 			Hint("Falkreath, Hjaalmarch, the Pale and Winterhold.");
 
+			UI::SeparatorText("Delivery");
+			c |= UI::Checkbox("By courier, with a letter from the Jarl", &v.byCourier);
+			Hint(v.byCourier ? "The courier finds you and hands over the gold with the Jarl's letter."
+			                 : "No courier and no letter: the gold goes straight into your purse on payday.");
+
 			UI::SeparatorText("Payday");
 			if (UI::Combo("Paid every", &v.payday, Config::kDays.data(), static_cast<int>(Config::kDays.size()))) {
 				c = true;
 				Stipend::PaydayChanged();
 			}
-			Hint("From 8 in the morning. The courier then finds you as he does with any delivery.");
+			Hint("From 8 in the morning.");
 			c |= UI::SliderInt("Back pay: weeks at most", &v.backPayWeeks, 1, 52);
 			Hint("Paydays slept, waited or travelled through are paid all at once, up to this many weeks.");
 
 			UI::SeparatorText("Messages");
-			c |= UI::Checkbox("\"Your stipend from Whiterun is on its way by courier.\"", &v.msgSent);
+			c |= UI::Checkbox(v.byCourier ? "\"Your stipend from Whiterun is on its way by courier.\""
+			                              : "\"Your stipend from Whiterun: 100 gold.\"", &v.msgSent);
 
 			if (c) {
 				Config::Save();
