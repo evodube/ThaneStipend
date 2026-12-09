@@ -1,0 +1,5 @@
+
+  CommonLibSSE.vcxproj -> D:\a\ThaneStipend\ThaneStipend\build\extern\CommonLibSSE-NG\Release\CommonLibSSE.lib
+  __ThaneStipendPlugin.cpp
+     Creating library D:/a/ThaneStipend/ThaneStipend/build/Release/ThaneStipend.lib and object D:/a/ThaneStipend/ThaneStipend/build/Release/ThaneStipend.exp
+  ThaneStipend.vcxproj -> D:\a\ThaneStipend\ThaneStipend\build\Release\ThaneStipend.dll
