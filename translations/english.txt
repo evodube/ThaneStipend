@@ -72,6 +72,16 @@ msg.direct.many = Your stipends from {0} holds: {1} gold.
 # {0} gold
 msg.fallback.gold = The courier never found you. Your stipend ({0} gold) was delivered to you directly.
 msg.fallback = The courier never found you. Your stipend was delivered to you directly.
+# Delivery: with the steward. {0} a hold, {1} a second hold / how many holds
+msg.steward.one = Your stipend from {0} is waiting with its steward.
+msg.steward.two = Your stipends from {0} and {1} are waiting with their stewards.
+msg.steward.many = Your stipends from {0} holds are waiting with their stewards.
+# {0} gold, {1} a hold
+msg.steward.collected = Collected your stipend from {1}: {0} gold.
+# Delivery: Skald's Mail. {0} a hold, {1} a second hold / how many holds
+msg.mail.one = Your stipend from {0} has been sent to your mailbox.
+msg.mail.two = Your stipends from {0} and {1} have been sent to your mailbox.
+msg.mail.many = Your stipends from {0} holds have been sent to your mailbox.
 
 # ---------------------------------------------------------------- SKSE Menu Framework
 menu.section = Thane Stipend
@@ -101,6 +111,8 @@ when.days = in {0} days
 holds.become = Become a hold's Thane and its Jarl pays you a stipend every week, from the first payday after.
 # {0} gold, {1} hours
 holds.courier = The courier is on his way with {0} gold (for {1} hours now).
+# {0} gold
+holds.steward = Waiting with the stewards: {0} gold.
 holds.civilwar = The Jarl who rules the hold sends the stipend: if the civil war or the peace council replaces them, you're no longer Thane there until the new Jarl names you Thane too.
 
 set.stipend = Stipend
@@ -109,9 +121,18 @@ set.major.hint = Whiterun, Haafingar, Eastmarch, the Rift and the Reach.
 set.minor = Gold a week: minor hold
 set.minor.hint = Falkreath, Hjaalmarch, the Pale and Winterhold.
 set.delivery = Delivery
-set.courier = By courier, with a letter from the Jarl
-set.courier.on = The courier finds you and hands over the gold with the Jarl's letter.
-set.courier.off = No courier and no letter: the gold goes straight into your purse on payday.
+set.how = Stipends arrive
+set.how.courier = By courier
+set.how.steward = With the hold's steward
+set.how.mail = By Skald's Mail
+set.how.direct = Straight to your purse
+set.how.courier.hint = The courier finds you and hands over the gold with the Jarl's letter.
+set.how.steward.hint = Each hold's steward keeps your stipend until you ask for it, and hands it over with the Jarl's letter. They keep it however long you're away.
+set.how.mail.hint = The gold and the Jarl's letter go to your primary Skald's Mail mailbox. Until you have one (or without Skald's Mail), the courier brings them.
+set.how.mail.missing = (Skald's Mail isn't installed: the courier brings them.)
+set.how.mail.nobox = (You have no primary mailbox yet: the courier brings them until you do.)
+set.how.mail.ok = (Skald's Mail found, and your primary mailbox.)
+set.how.direct.hint = No courier and no letter: the gold goes straight into your purse on payday.
 set.courierhours = Courier gives up after (hours)
 set.courierhours.on = If he hasn't reached you by then, the gold and the letter are handed to you directly.
 set.courierhours.off = 0: wait for him however long it takes.
@@ -126,6 +147,11 @@ set.language = Language
 set.language.game = The game's language ({0})
 set.language.hint = For the menu and the messages. Drop a translation in SKSE\Plugins\ThaneStipend\Translations to add a language.
 set.saved = Saved to ThaneStipend.ini as you change them.
+
+# ---------------------------------------------------------------- the steward (in ThaneStipend.esp)
+# what you say to a hold's steward when your stipend is waiting with them, and their answer
+steward.prompt = I've come for my stipend as Thane.
+steward.reply = Of course, Thane. The Jarl had it set aside for you.
 
 # ---------------------------------------------------------------- the Jarls' letters (in ThaneStipend.esp)
 # .title: the letter's name in the inventory; .body: the letter (\n is a new line); .signature: under it

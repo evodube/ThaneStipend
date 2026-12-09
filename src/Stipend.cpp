@@ -14,6 +14,7 @@ namespace Stipend
 		constexpr std::uint32_t kRecTest = 'TEST';  // the thane flags the menu's test buttons set
 		constexpr std::uint32_t kRecPending = 'PEND';  // stipends given to the courier and not delivered yet
 		constexpr std::uint32_t kCosaveVersion = 1;
+		constexpr std::uint32_t kStipendVersion = 2;  // 'STIP' v2: + gold waiting with each steward
 		constexpr auto          kTickEvery = 2s;  // real time between checks
 
 		using EspIds::kHoldCount;
@@ -23,6 +24,7 @@ namespace Stipend
 		{
 			float        since = -1.0f;  // game day you were first seen as its Thane (-1: not its Thane)
 			std::int32_t paid = 0;       // gold sent so far
+			std::int32_t owed = 0;       // gold waiting with its steward (Delivery: steward)
 		};
 
 		struct HoldNow  // worked out on each check
@@ -54,6 +56,13 @@ namespace Stipend
 		RE::TESQuest*                                      g_courier = nullptr;  // WICourier
 		RE::TESObjectREFR*                                 g_courierBox = nullptr;  // WICourierContainerRef
 		RE::TESGlobal*                                     g_courierCount = nullptr;  // WICourierItemCount
+		RE::TESQuest*                                      g_stewardQuest = nullptr;  // TS_StewardQuest: the steward topic
+		std::array<RE::TESGlobal*, kHoldCount>             g_owedGlobal{};            // TS_Owed<Hold>: its answer shows when > 0
+		std::array<RE::FormID, kHoldCount>                 g_stewardInfo{};           // the steward's answer, per hold
+		// Skald's Mail (SkaldsMail.esp, if it's loaded): its incoming-mail chest, emptied into your primary mailbox, and
+		// D_StealMail (1 once you have a primary mailbox: from then it takes the courier's deliveries too)
+		RE::TESObjectREFR*                                 g_mailIncoming = nullptr;
+		RE::TESGlobal*                                     g_mailHasBox = nullptr;
 		RE::TESFaction*                                    g_govRuling = nullptr;
 		RE::TESForm*                                       g_gold = nullptr;
 		std::array<std::array<RE::TESForm*, 2>, kHoldCount> g_letters{};         // [hold][side]
@@ -245,35 +254,79 @@ namespace Stipend
 
 		// a_weeks of hold a_i's stipend (g_mtx held): by courier with the ruling Jarl's letter, or straight into your purse.
 		// The gold paid; -1 if nothing went.
-		int Send(std::size_t a_i, int a_weeks)
+		RE::TESForm* LetterFor(std::size_t a_i)
+		{
+			const auto side = g_now[a_i].side;
+			return g_letters[a_i][side] ? g_letters[a_i][side] : g_letters[a_i][0];
+		}
+
+		bool MailReady() { return g_mailIncoming && g_mailHasBox && g_mailHasBox->value >= 1.0f; }
+
+		// how this payday's stipends go: Skald's Mail without a primary mailbox (or without the mod) is the courier
+		int DeliveryNow()
+		{
+			const int d = Config::Get().delivery;
+			return d == Config::kMail && !MailReady() ? Config::kCourier : d;
+		}
+
+		void Give(RE::TESObjectREFR* a_to, RE::TESForm* a_form, std::int32_t a_count)
+		{
+			auto* obj = a_form ? a_form->As<RE::TESBoundObject>() : nullptr;
+			if (a_to && obj && a_count > 0) {
+				a_to->AddObjectToContainer(obj, nullptr, a_count, nullptr);
+			}
+		}
+
+		void SyncOwed(std::size_t a_i)
+		{
+			if (g_owedGlobal[a_i]) {
+				g_owedGlobal[a_i]->value = static_cast<float>(g_state[a_i].owed);
+			}
+		}
+
+		// a_weeks of hold a_i's stipend (g_mtx held), the a_how way. The gold; -1 if nothing went.
+		int Send(std::size_t a_i, int a_weeks, int a_how)
 		{
 			const auto& h = kHolds[a_i];
-			const auto  side = g_now[a_i].side;
 			const int   gold = Weekly(h) * a_weeks;
-			const char* jarl = side == 1 ? h.sons.name : h.imp.name;
-			if (Config::Get().byCourier) {
-				auto* letter = g_letters[a_i][side] ? g_letters[a_i][side] : g_letters[a_i][0];
-				if (!CourierAdd(letter, 1)) {
-					return -1;
-				}
-				if (g_pend.since < 0.0f) {
-					g_pend.since = GameDays();
-				}
-				g_pend.calls += 1;
-				g_pend.letters.emplace_back(letter->GetFormID(), 1);
-				if (gold > 0 && CourierAdd(g_gold, gold)) {
+			const char* jarl = g_now[a_i].side == 1 ? h.sons.name : h.imp.name;
+			const char* weeks = a_weeks == 1 ? "week" : "weeks";
+			switch (a_how) {
+			case Config::kCourier:
+				{
+					auto* letter = LetterFor(a_i);
+					if (!CourierAdd(letter, 1)) {
+						return -1;
+					}
+					if (g_pend.since < 0.0f) {
+						g_pend.since = GameDays();
+					}
 					g_pend.calls += 1;
-					g_pend.gold += gold;
+					g_pend.letters.emplace_back(letter->GetFormID(), 1);
+					if (gold > 0 && CourierAdd(g_gold, gold)) {
+						g_pend.calls += 1;
+						g_pend.gold += gold;
+					}
+					spdlog::info("Stipend: {} sends {} gold ({} {}) by courier with {}'s letter", h.title, gold, a_weeks, weeks, jarl);
+					break;
 				}
-				spdlog::info("Stipend: {} sends {} gold ({} week{}) by courier with {}'s letter", h.title, gold, a_weeks, a_weeks == 1 ? "" : "s", jarl);
-			} else {
-				auto* player = RE::PlayerCharacter::GetSingleton();
-				auto* coin = g_gold ? g_gold->As<RE::TESBoundObject>() : nullptr;
-				if (!player || !coin || gold <= 0) {
+			case Config::kSteward:
+				g_state[a_i].owed += gold;
+				SyncOwed(a_i);
+				spdlog::info("Stipend: {} leaves {} gold ({} {}) with its steward ({} waiting)", h.title, gold, a_weeks, weeks, g_state[a_i].owed);
+				return gold;  // (paid when collected)
+			case Config::kMail:
+				Give(g_mailIncoming, LetterFor(a_i), 1);
+				Give(g_mailIncoming, g_gold, gold);
+				spdlog::info("Stipend: {} mails {} gold ({} {}) with {}'s letter to your mailbox", h.title, gold, a_weeks, weeks, jarl);
+				break;
+			default:
+				if (gold <= 0) {
 					return -1;
 				}
-				player->AddObjectToContainer(coin, nullptr, gold, nullptr);
-				spdlog::info("Stipend: {} pays {} gold ({} week{}) straight to you", h.title, gold, a_weeks, a_weeks == 1 ? "" : "s");
+				Give(RE::PlayerCharacter::GetSingleton(), g_gold, gold);
+				spdlog::info("Stipend: {} pays {} gold ({} {}) straight to you", h.title, gold, a_weeks, weeks);
+				break;
 			}
 			g_state[a_i].paid += gold;
 			return gold;
@@ -281,30 +334,61 @@ namespace Stipend
 
 		std::string HoldName(std::size_t a_i) { return Lang::T(fmt::format("hold.{}.name", kHolds[a_i].key)); }
 
-		void Announce(const std::vector<std::string>& a_holds, int a_gold)
+		void Announce(const std::vector<std::string>& a_holds, int a_gold, int a_how)
 		{
 			if (a_holds.empty() || !Config::Get().msgSent) {
 				return;
 			}
-			const auto n = a_holds.size();
-			if (Config::Get().byCourier) {
-				if (n == 1) {
-					Notify(Lang::F("msg.courier.one", a_holds[0]));
-				} else if (n == 2) {
-					Notify(Lang::F("msg.courier.two", a_holds[0], a_holds[1]));
-				} else {
-					Notify(Lang::F("msg.courier.many", n));
-				}
+			const auto  n = a_holds.size();
+			const char* kind = a_how == Config::kSteward ? "steward" : a_how == Config::kMail ? "mail" :
+			                   a_how == Config::kDirect  ? "direct"  : "courier";
+			if (n == 1) {
+				Notify(Lang::F(fmt::format("msg.{}.one", kind), a_holds[0], a_gold));
+			} else if (n == 2) {
+				Notify(Lang::F(fmt::format("msg.{}.two", kind), a_holds[0], a_holds[1], a_gold));
 			} else {
-				if (n == 1) {
-					Notify(Lang::F("msg.direct.one", a_holds[0], a_gold));
-				} else if (n == 2) {
-					Notify(Lang::F("msg.direct.two", a_holds[0], a_holds[1], a_gold));
-				} else {
-					Notify(Lang::F("msg.direct.many", n, a_gold));
-				}
+				Notify(Lang::F(fmt::format("msg.{}.many", kind), n, a_gold));
 			}
 		}
+
+		// a hold's steward said our answer: they hand over the gold waiting with them, and the Jarl's letter
+		void Collect(std::size_t a_i, RE::TESObjectREFR* a_steward)
+		{
+			std::lock_guard lk(g_mtx);
+			const int       gold = g_state[a_i].owed;
+			if (gold <= 0) {
+				return;
+			}
+			auto* player = RE::PlayerCharacter::GetSingleton();
+			Give(player, LetterFor(a_i), 1);
+			Give(player, g_gold, gold);
+			g_state[a_i].owed = 0;
+			g_state[a_i].paid += gold;
+			SyncOwed(a_i);
+			spdlog::info("Steward: {}{} handed over {} gold", kHolds[a_i].title,
+				a_steward ? fmt::format(" ({})", a_steward->GetDisplayFullName()) : std::string{}, gold);
+			if (Config::Get().msgSent) {
+				Notify(Lang::F("msg.steward.collected", gold, HoldName(a_i)));
+			}
+		}
+
+		class TopicSink final : public RE::BSTEventSink<RE::TESTopicInfoEvent>
+		{
+		public:
+			RE::BSEventNotifyControl ProcessEvent(const RE::TESTopicInfoEvent* a_event, RE::BSTEventSource<RE::TESTopicInfoEvent>*) override
+			{
+				if (!a_event || a_event->type != RE::TESTopicInfoEvent::TopicInfoEventType::kTopicBegin) {
+					return RE::BSEventNotifyControl::kContinue;
+				}
+				for (std::size_t i = 0; i < kHoldCount; ++i) {
+					if (g_stewardInfo[i] && a_event->topicInfoFormID == g_stewardInfo[i]) {
+						RE::ObjectRefHandle steward = a_event->speakerRef ? a_event->speakerRef->GetHandle() : RE::ObjectRefHandle{};
+						SKSE::GetTaskInterface()->AddTask([i, steward] { Collect(i, steward.get().get()); });
+					}
+				}
+				return RE::BSEventNotifyControl::kContinue;
+			}
+		};
 
 		// ---------------------------------------------------------------- the courier's fallback
 		std::int32_t InBox(RE::TESObjectREFR::InventoryCountMap& a_counts, RE::FormID a_id)
@@ -424,6 +508,15 @@ namespace Stipend
 			}
 
 			CheckCourier(now);
+			for (std::size_t i = 0; i < kHoldCount; ++i) {
+				SyncOwed(i);  // (the save keeps the globals too; the co-save is what counts)
+			}
+			if (g_stewardQuest && !g_stewardQuest->IsRunning() && !g_stewardQuest->IsStarting()) {
+				static int tries = 0;
+				if (tries++ < 3) {
+					spdlog::info("TS_StewardQuest not running: starting it ({})", g_stewardQuest->Start() ? "ok" : "failed");
+				}
+			}
 
 			// first check; the clock went back (a console set); or the payday was changed (in the menu or ThaneStipend.ini)
 			const bool otherDay = static_cast<std::int64_t>(std::floor(g_nextPay)) % 7 != Config::Get().payday;
@@ -438,6 +531,7 @@ namespace Stipend
 
 			// every payday since the last check: one when playing on, more when slept / waited through
 			const int paydays = 1 + static_cast<int>(std::floor((now - g_nextPay) / 7.0f));
+			const int how = DeliveryNow();
 			std::vector<std::string> sent;
 			int                      total = 0;
 			for (std::size_t i = 0; i < kHoldCount; ++i) {
@@ -450,7 +544,7 @@ namespace Stipend
 					owed += (g_nextPay + 7.0f * static_cast<float>(k) > s.since) ? 1 : 0;
 				}
 				owed = (std::min)(owed, Config::Get().backPayWeeks);
-				if (const int gold = owed > 0 ? Send(i, owed) : -1; gold >= 0) {
+				if (const int gold = owed > 0 ? Send(i, owed, how) : -1; gold >= 0) {
 					sent.push_back(HoldName(i));
 					total += gold;
 				}
@@ -458,7 +552,7 @@ namespace Stipend
 			g_nextPay += 7.0f * static_cast<float>(paydays);
 			spdlog::info("Payday (day {:.2f}, {} payday{}): {} hold{} paid; next payday day {:.2f}", now, paydays, paydays == 1 ? "" : "s",
 				sent.size(), sent.size() == 1 ? "" : "s", g_nextPay);
-			Announce(sent, total);
+			Announce(sent, total, how);
 		}
 
 		void TickLoop()
@@ -493,7 +587,7 @@ namespace Stipend
 					a_intfc->WriteRecordData(n);
 				}
 			}
-			if (!a_intfc->OpenRecord(kRecStipend, kCosaveVersion)) {
+			if (!a_intfc->OpenRecord(kRecStipend, kStipendVersion)) {
 				return;
 			}
 			a_intfc->WriteRecordData(g_nextPay);
@@ -504,6 +598,7 @@ namespace Stipend
 				a_intfc->WriteRecordData(key.data(), static_cast<std::uint32_t>(key.size()));
 				a_intfc->WriteRecordData(g_state[i].since);
 				a_intfc->WriteRecordData(g_state[i].paid);
+				a_intfc->WriteRecordData(g_state[i].owed);
 			}
 		}
 
@@ -543,7 +638,7 @@ namespace Stipend
 					}
 					continue;
 				}
-				if (type != kRecStipend || version != kCosaveVersion) {
+				if (type != kRecStipend || (version != 1 && version != kStipendVersion)) {
 					continue;
 				}
 				std::uint32_t n = 0;
@@ -559,6 +654,9 @@ namespace Stipend
 					HoldState s;
 					a_intfc->ReadRecordData(s.since);
 					a_intfc->ReadRecordData(s.paid);
+					if (version >= 2) {
+						a_intfc->ReadRecordData(s.owed);
+					}
 					for (std::size_t i = 0; i < kHoldCount; ++i) {
 						if (key == kHolds[i].key) {
 							g_state[i] = s;
@@ -585,6 +683,26 @@ namespace Stipend
 		g_courier = RE::TESForm::LookupByID<RE::TESQuest>(EspIds::kWICourier);
 		g_courierBox = RE::TESForm::LookupByID<RE::TESObjectREFR>(EspIds::kWICourierContainer);
 		g_courierCount = RE::TESForm::LookupByID<RE::TESGlobal>(EspIds::kWICourierItemCount);
+		if (auto* q = Local(EspIds::kStewardQuest)) {
+			g_stewardQuest = q->As<RE::TESQuest>();
+		}
+		for (std::size_t i = 0; i < kHoldCount; ++i) {
+			auto* g = Local(EspIds::kStewardOwed[i]);
+			g_owedGlobal[i] = g ? g->As<RE::TESGlobal>() : nullptr;
+			auto* info = Local(EspIds::kStewardInfo[i]);
+			g_stewardInfo[i] = info ? info->GetFormID() : 0;
+		}
+		if (auto* dh = RE::TESDataHandler::GetSingleton(); dh && dh->LookupModByName("SkaldsMail.esp")) {
+			auto* box = dh->LookupForm(0x000D86, "SkaldsMail.esp");      // D_TempIncomingMailStorage
+			auto* has = dh->LookupForm(0x03C834, "SkaldsMail.esp");      // D_StealMail
+			g_mailIncoming = box ? box->As<RE::TESObjectREFR>() : nullptr;
+			g_mailHasBox = has ? has->As<RE::TESGlobal>() : nullptr;
+			spdlog::info("Skald's Mail: {}", g_mailIncoming && g_mailHasBox ? "found" : "loaded, but its mail chest wasn't found (a different version?)");
+		}
+		static TopicSink topicSink;
+		if (auto* events = RE::ScriptEventSourceHolder::GetSingleton()) {
+			events->AddEventSink<RE::TESTopicInfoEvent>(&topicSink);
+		}
 		if (!g_courierBox || !g_courierCount) {
 			spdlog::warn("WICourierContainerRef or WICourierItemCount not found: no fallback if the courier never comes");
 		}
@@ -638,6 +756,11 @@ namespace Stipend
 			st.rows.push_back(std::move(r));
 		}
 		st.courierGold = g_pend.since >= 0.0f ? g_pend.gold : -1;
+		for (const auto& s : g_state) {
+			st.stewardGold += s.owed;
+		}
+		st.mailFound = g_mailIncoming && g_mailHasBox;
+		st.mailReady = MailReady();
 		st.courierHours = g_pend.since >= 0.0f ? (std::max)(0.0f, (g_daysNow - g_pend.since) * 24.0f) : 0.0f;
 		return st;
 	}
@@ -650,13 +773,14 @@ namespace Stipend
 			}
 			std::vector<std::string> sent;
 			int                      total = 0;
+			const int                how = DeliveryNow();
 			{
 				std::lock_guard lk(g_mtx);
 				for (std::size_t i = 0; i < kHoldCount; ++i) {
 					if (a_hold >= 0 && static_cast<std::size_t>(a_hold) != i) {
 						continue;
 					}
-					if (const int gold = g_now[i].thane ? Send(i, 1) : -1; gold >= 0) {
+					if (const int gold = g_now[i].thane ? Send(i, 1, how) : -1; gold >= 0) {
 						sent.push_back(HoldName(i));
 						total += gold;
 					}
@@ -666,7 +790,7 @@ namespace Stipend
 			if (sent.empty()) {
 				Notify(a_hold >= 0 ? fmt::format("You aren't Thane of {}.", kHolds[a_hold].name) : "You aren't Thane of any hold yet.");
 			}
-			Announce(sent, total);
+			Announce(sent, total, how);
 		});
 	}
 

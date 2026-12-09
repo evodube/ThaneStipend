@@ -9,7 +9,11 @@ Works with SE 1.5.97, AE 1.6.x and 1.7.x (Steam and GOG) from one DLL. Changes n
 - **Payday** is every Morndas from 8 in the morning (any day of the week can be chosen). Each hold where you're Thane right now sends its stipend: **100 gold** a week from the major holds (Whiterun, Haafingar, Eastmarch, the Rift, the Reach) and **50 gold** from the minor ones (Falkreath, Hjaalmarch, the Pale, Winterhold).
 - The **courier** finds you as he does with any delivery and hands over the gold with **a letter from the Jarl** who rules the hold: Balgruuf or Vignar, Elisif, Brunwulf or Ulfric, Maven or Laila, Igmund or Thongvor, Siddgeir or Dengeir, Idgrod or Sorli, Brina or Skald, Kraldar or Korir, each in their own words.
 - A hold pays from the **first payday after you became its Thane**. Already a Thane when you install it? Your first stipends come on the next payday.
-- **Rather not wait for the courier?** Untick **By courier** in the settings (or `Courier=0` in the INI): no courier and no letter, the gold goes straight into your purse on payday ("Your stipend from Whiterun: 100 gold.").
+- **How stipends arrive** (Settings, or `Delivery=` in the INI):
+  - **By courier** (default): the courier brings the gold and the Jarl's letter.
+  - **With the hold's steward**: each steward keeps your stipend, however long you're away, until you ask for it ("I've come for my stipend as Thane."), and hands it over with the Jarl's letter. Proventus or Brill in Whiterun, Falk Firebeard in Solitude, and so on. The steward's line has no voice: [Fuz Ro D-oh](https://www.nexusmods.com/skyrimspecialedition/mods/15109) shows it for as long as it takes to read.
+  - **By Skald's Mail**: into your primary Skald's Mail mailbox, letter included. Until you have one (or without Skald's Mail), the courier brings them. No patch needed.
+  - **Straight to your purse**: no courier and no letter ("Your stipend from Whiterun: 100 gold.").
 - **The courier never turns up?** He only sets out when you arrive somewhere new (a town, a city, an inn). If he hasn't reached you within 24 game hours of payday (changeable, or 0 to wait for ever), the gold and the letter are handed to you directly.
 - **Slept, waited or travelled through a payday?** The stipends you missed are paid all at once, up to four weeks (changeable).
 - **The civil war and the peace council**: the game keeps a separate Thane title for each side's Jarl. When a hold changes hands, you're no longer Thane there (as with the guards' pardon) and its stipend stops until the new Jarl names you Thane too.

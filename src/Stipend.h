@@ -35,6 +35,9 @@ namespace Stipend
 		float            daysToPayday = 0;  // game days
 		int              courierGold = -1;  // gold the courier is carrying to you (-1: nothing waiting for him)
 		float            courierHours = 0;  // game hours since it went to him
+		int              stewardGold = 0;   // gold waiting with the stewards, all holds
+		bool             mailFound = false; // Skald's Mail is loaded
+		bool             mailReady = false; // ... and you have a primary mailbox
 	};
 	Status Snapshot();  // (any thread)
 

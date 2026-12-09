@@ -121,6 +121,9 @@ namespace Menu
 			if (st.courierGold >= 0) {
 				UI::Text("%s", Lang::F("holds.courier", st.courierGold, static_cast<int>(st.courierHours)).c_str());
 			}
+			if (st.stewardGold > 0) {
+				UI::Text("%s", Lang::F("holds.steward", st.stewardGold).c_str());
+			}
 			Hint(L("holds.civilwar"));
 
 #if TS_TESTING
@@ -198,9 +201,21 @@ namespace Menu
 			Hint(L("set.minor.hint"));
 
 			UI::SeparatorText(L("set.delivery"));
-			c |= UI::Checkbox(W("set.courier").c_str(), &v.byCourier);
-			Hint(L(v.byCourier ? "set.courier.on" : "set.courier.off"));
-			if (v.byCourier) {
+			static constexpr std::array<const char*, Config::kDeliveryCount> how{ "set.how.courier", "set.how.steward",
+				"set.how.mail", "set.how.direct" };
+			std::array<std::string, Config::kDeliveryCount> howText;
+			std::array<const char*, Config::kDeliveryCount> howItems{};
+			for (std::size_t i = 0; i < how.size(); ++i) {
+				howText[i] = Lang::T(how[i]);
+				howItems[i] = howText[i].c_str();
+			}
+			c |= UI::Combo(W("set.how").c_str(), &v.delivery, howItems.data(), Config::kDeliveryCount);
+			Hint(Lang::T(fmt::format("{}.hint", how[v.delivery])));
+			if (v.delivery == Config::kMail) {
+				const auto st = Stipend::Snapshot();
+				Hint(L(!st.mailFound ? "set.how.mail.missing" : !st.mailReady ? "set.how.mail.nobox" : "set.how.mail.ok"));
+			}
+			if (v.delivery == Config::kCourier || v.delivery == Config::kMail) {
 				c |= UI::SliderInt(W("set.courierhours").c_str(), &v.courierHours, 0, 168);
 				Hint(L(v.courierHours > 0 ? "set.courierhours.on" : "set.courierhours.off"));
 			}
@@ -220,8 +235,9 @@ namespace Menu
 			Hint(L("set.backpay.hint"));
 
 			UI::SeparatorText(L("set.messages"));
-			const auto example = v.byCourier ? Lang::F("msg.courier.one", Lang::T("hold.Whiterun.name"))
-			                                 : Lang::F("msg.direct.one", Lang::T("hold.Whiterun.name"), v.goldMajor);
+			static constexpr std::array<const char*, Config::kDeliveryCount> msgOne{ "msg.courier.one", "msg.steward.one",
+				"msg.mail.one", "msg.direct.one" };
+			const auto example = Lang::F(msgOne[v.delivery], Lang::T("hold.Whiterun.name"), v.goldMajor);
 			c |= UI::Checkbox(fmt::format("\"{}\"##msgSent", example).c_str(), &v.msgSent);
 
 			UI::SeparatorText(L("set.language"));
