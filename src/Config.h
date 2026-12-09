@@ -14,6 +14,7 @@ namespace Config
 		int  payday = 1;        // the day of the week it's paid: 0 Sundas, 1 Morndas ... 6 Loredas
 		int  backPayWeeks = 4;  // most weeks paid at once for paydays missed while away (sleeping, waiting, a long trip)
 		bool byCourier = true;  // the courier brings the gold and the Jarl's letter; off: the gold goes straight to you
+		int  courierHours = 24; // game hours the courier has to reach you before the stipend is handed to you directly (0: never)
 		// [Messages]
 		bool msgSent = true;    // "Your stipend from Whiterun is on its way by courier." / "Your stipend from Whiterun: 100 gold."
 	};

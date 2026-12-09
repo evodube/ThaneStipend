@@ -10,6 +10,7 @@ Works with SE 1.5.97, AE 1.6.x and 1.7.x (Steam and GOG) from one DLL. Changes n
 - The **courier** finds you as he does with any delivery and hands over the gold with **a letter from the Jarl** who rules the hold: Balgruuf or Vignar, Elisif, Brunwulf or Ulfric, Maven or Laila, Igmund or Thongvor, Siddgeir or Dengeir, Idgrod or Sorli, Brina or Skald, Kraldar or Korir, each in their own words.
 - A hold pays from the **first payday after you became its Thane**. Already a Thane when you install it? Your first stipends come on the next payday.
 - **Rather not wait for the courier?** Untick **By courier** in the settings (or `Courier=0` in the INI): no courier and no letter, the gold goes straight into your purse on payday ("Your stipend from Whiterun: 100 gold.").
+- **The courier never turns up?** He only sets out when you arrive somewhere new (a town, a city, an inn). If he hasn't reached you within 24 game hours of payday (changeable, or 0 to wait for ever), the gold and the letter are handed to you directly.
 - **Slept, waited or travelled through a payday?** The stipends you missed are paid all at once, up to four weeks (changeable).
 - **The civil war and the peace council**: the game keeps a separate Thane title for each side's Jarl. When a hold changes hands, you're no longer Thane there (as with the guards' pardon) and its stipend stops until the new Jarl names you Thane too.
 - A corner message says when stipends are on their way ("Your stipend from Whiterun is on its way by courier."), and can be switched off.

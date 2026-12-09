@@ -11,6 +11,7 @@ namespace Stipend
 		constexpr std::uint32_t kCosaveId = 'THST';
 		constexpr std::uint32_t kRecStipend = 'STIP';
 		constexpr std::uint32_t kRecTest = 'TEST';  // the thane flags the menu's test buttons set
+		constexpr std::uint32_t kRecPending = 'PEND';  // stipends given to the courier and not delivered yet
 		constexpr std::uint32_t kCosaveVersion = 1;
 		constexpr auto          kTickEvery = 2s;  // real time between checks
 
@@ -37,9 +38,21 @@ namespace Stipend
 		std::atomic<bool>                   g_inGame{ false };
 		std::uint32_t                       g_testMask = 0;  // thane flags set by the test buttons: bit hold * 2 + side
 
+		// Stipends given to the courier and not yet delivered: if he hasn't reached you in Config courierHours, they're
+		// taken back out of his box and handed to you directly
+		struct Pending
+		{
+			float                                        since = -1.0f;  // game day the first of them went to him (-1: none)
+			std::int32_t                                 gold = 0;
+			std::int32_t                                 calls = 0;      // addItemToContainer calls (each raised WICourierItemCount by 1)
+			std::vector<std::pair<RE::FormID, std::int32_t>> letters;    // our letters in his box
+		} g_pend;
+
 		// the forms
 		RE::TESQuest*                                      g_favor = nullptr;    // FavorJarlsMakeFriends
 		RE::TESQuest*                                      g_courier = nullptr;  // WICourier
+		RE::TESObjectREFR*                                 g_courierBox = nullptr;  // WICourierContainerRef
+		RE::TESGlobal*                                     g_courierCount = nullptr;  // WICourierItemCount
 		RE::TESFaction*                                    g_govRuling = nullptr;
 		RE::TESForm*                                       g_gold = nullptr;
 		std::array<std::array<RE::TESForm*, 2>, kHoldCount> g_letters{};         // [hold][side]
@@ -242,8 +255,14 @@ namespace Stipend
 				if (!CourierAdd(letter, 1)) {
 					return -1;
 				}
-				if (gold > 0) {
-					CourierAdd(g_gold, gold);
+				if (g_pend.since < 0.0f) {
+					g_pend.since = GameDays();
+				}
+				g_pend.calls += 1;
+				g_pend.letters.emplace_back(letter->GetFormID(), 1);
+				if (gold > 0 && CourierAdd(g_gold, gold)) {
+					g_pend.calls += 1;
+					g_pend.gold += gold;
 				}
 				spdlog::info("Stipend: {} sends {} gold ({} week{}) by courier with {}'s letter", h.title, gold, a_weeks, a_weeks == 1 ? "" : "s", jarl);
 			} else {
@@ -281,6 +300,82 @@ namespace Stipend
 				} else {
 					Notify(fmt::format("Your stipends from {} holds: {} gold.", n, a_gold));
 				}
+			}
+		}
+
+		// ---------------------------------------------------------------- the courier's fallback
+		std::int32_t InBox(RE::TESObjectREFR::InventoryCountMap& a_counts, RE::FormID a_id)
+		{
+			for (auto& [obj, n] : a_counts) {
+				if (obj && obj->GetFormID() == a_id) {
+					return n;
+				}
+			}
+			return 0;
+		}
+
+		// Our stipends still in the courier's box go straight to you, and his count of waiting deliveries drops by as
+		// many as we gave him (g_mtx held). a_why: for the log.
+		void HandOver(const char* a_why)
+		{
+			auto* player = RE::PlayerCharacter::GetSingleton();
+			if (!g_courierBox || !player) {
+				g_pend = {};
+				return;
+			}
+			auto         counts = g_courierBox->GetInventoryCounts();
+			std::int32_t gold = 0, letters = 0;
+			for (auto& [id, n] : g_pend.letters) {
+				const auto take = (std::min)(n, InBox(counts, id));
+				auto*      obj = take > 0 ? RE::TESForm::LookupByID<RE::TESBoundObject>(id) : nullptr;
+				if (obj) {
+					g_courierBox->RemoveItem(obj, take, RE::ITEM_REMOVE_REASON::kStoreInContainer, nullptr, player);
+					counts[obj] -= take;  // (the same letter can be pending more than once)
+					letters += take;
+				}
+			}
+			if (auto* coin = g_gold ? g_gold->As<RE::TESBoundObject>() : nullptr; coin && g_pend.gold > 0) {
+				gold = (std::min)(g_pend.gold, InBox(counts, coin->GetFormID()));
+				if (gold > 0) {
+					g_courierBox->RemoveItem(coin, gold, RE::ITEM_REMOVE_REASON::kStoreInContainer, nullptr, player);
+				}
+			}
+			if (g_courierCount) {
+				g_courierCount->value = (std::max)(0.0f, g_courierCount->value - static_cast<float>(g_pend.calls));
+			}
+			spdlog::info("Courier: {}: {} gold and {} letter{} handed to you directly", a_why, gold, letters, letters == 1 ? "" : "s");
+			if ((gold > 0 || letters > 0) && Config::Get().msgSent) {
+				Notify(gold > 0 ? fmt::format("The courier never found you. Your stipend ({} gold) was delivered to you directly.", gold)
+				                : "The courier never found you. Your stipend was delivered to you directly.");
+			}
+			g_pend = {};
+		}
+
+		// each check (g_mtx held): delivered by now (none of our letters left in his box), or past the courier's time
+		void CheckCourier(float a_now)
+		{
+			if (g_pend.since < 0.0f) {
+				return;
+			}
+			if (!g_courierBox) {
+				g_pend = {};
+				return;
+			}
+			auto         counts = g_courierBox->GetInventoryCounts();
+			std::int32_t left = 0;
+			for (auto& [id, n] : g_pend.letters) {
+				left += (std::min)(n, InBox(counts, id));
+			}
+			if (left == 0) {
+				spdlog::info("Courier: delivered ({} gold)", g_pend.gold);
+				g_pend = {};
+				return;
+			}
+			const int hours = Config::Get().courierHours;
+			auto*     ui = RE::UI::GetSingleton();
+			if (hours > 0 && a_now >= g_pend.since + static_cast<float>(hours) / 24.0f &&
+				!(ui && ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME))) {  // (not while he may be talking to you)
+				HandOver(fmt::format("not delivered after {} hours", hours).c_str());
 			}
 		}
 
@@ -325,6 +420,8 @@ namespace Stipend
 					}
 				}
 			}
+
+			CheckCourier(now);
 
 			// first check; the clock went back (a console set); or the payday was changed (in the menu or ThaneStipend.ini)
 			const bool otherDay = static_cast<std::int64_t>(std::floor(g_nextPay)) % 7 != Config::Get().payday;
@@ -384,6 +481,16 @@ namespace Stipend
 			if (a_intfc->OpenRecord(kRecTest, kCosaveVersion)) {
 				a_intfc->WriteRecordData(g_testMask);
 			}
+			if (g_pend.since >= 0.0f && a_intfc->OpenRecord(kRecPending, kCosaveVersion)) {
+				a_intfc->WriteRecordData(g_pend.since);
+				a_intfc->WriteRecordData(g_pend.gold);
+				a_intfc->WriteRecordData(g_pend.calls);
+				a_intfc->WriteRecordData(static_cast<std::uint32_t>(g_pend.letters.size()));
+				for (auto& [id, n] : g_pend.letters) {
+					a_intfc->WriteRecordData(id);
+					a_intfc->WriteRecordData(n);
+				}
+			}
 			if (!a_intfc->OpenRecord(kRecStipend, kCosaveVersion)) {
 				return;
 			}
@@ -405,6 +512,7 @@ namespace Stipend
 			g_now = {};
 			g_nextPay = -1.0f;
 			g_testMask = 0;
+			g_pend = {};
 		}
 
 		void OnLoad(SKSE::SerializationInterface* a_intfc)
@@ -414,6 +522,23 @@ namespace Stipend
 			while (a_intfc->GetNextRecordInfo(type, version, length)) {
 				if (type == kRecTest && version == kCosaveVersion) {
 					a_intfc->ReadRecordData(g_testMask);
+					continue;
+				}
+				if (type == kRecPending && version == kCosaveVersion) {
+					std::uint32_t n = 0;
+					a_intfc->ReadRecordData(g_pend.since);
+					a_intfc->ReadRecordData(g_pend.gold);
+					a_intfc->ReadRecordData(g_pend.calls);
+					a_intfc->ReadRecordData(n);
+					for (std::uint32_t k = 0; k < n; ++k) {
+						RE::FormID   id = 0, now = 0;
+						std::int32_t c = 0;
+						a_intfc->ReadRecordData(id);
+						a_intfc->ReadRecordData(c);
+						if (a_intfc->ResolveFormID(id, now)) {
+							g_pend.letters.emplace_back(now, c);
+						}
+					}
 					continue;
 				}
 				if (type != kRecStipend || version != kCosaveVersion) {
@@ -456,6 +581,11 @@ namespace Stipend
 	{
 		g_favor = RE::TESForm::LookupByID<RE::TESQuest>(EspIds::kFavorJarlsMakeFriends);
 		g_courier = RE::TESForm::LookupByID<RE::TESQuest>(EspIds::kWICourier);
+		g_courierBox = RE::TESForm::LookupByID<RE::TESObjectREFR>(EspIds::kWICourierContainer);
+		g_courierCount = RE::TESForm::LookupByID<RE::TESGlobal>(EspIds::kWICourierItemCount);
+		if (!g_courierBox || !g_courierCount) {
+			spdlog::warn("WICourierContainerRef or WICourierItemCount not found: no fallback if the courier never comes");
+		}
 		g_govRuling = RE::TESForm::LookupByID<RE::TESFaction>(EspIds::kGovRuling);
 		g_gold = RE::TESForm::LookupByID(EspIds::kGold);
 		bool letters = true;
@@ -505,6 +635,8 @@ namespace Stipend
 			r.testThane = ((g_testMask >> (i * 2)) & 0x3u) != 0;
 			st.rows.push_back(std::move(r));
 		}
+		st.courierGold = g_pend.since >= 0.0f ? g_pend.gold : -1;
+		st.courierHours = g_pend.since >= 0.0f ? (std::max)(0.0f, (g_daysNow - g_pend.since) * 24.0f) : 0.0f;
 		return st;
 	}
 
@@ -577,6 +709,19 @@ namespace Stipend
 				}
 			}
 			Tick();  // the holds' status at once
+		});
+	}
+
+	void CourierGiveUp()
+	{
+		SKSE::GetTaskInterface()->AddTask([] {
+			if (!InGameNow()) {
+				return;
+			}
+			std::lock_guard lk(g_mtx);
+			if (g_pend.since >= 0.0f) {
+				HandOver("given up from the menu");
+			}
 		});
 	}
 

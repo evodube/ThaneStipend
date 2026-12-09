@@ -188,6 +188,8 @@ def main():
           "\t// Skyrim.esm",
           "\tinline constexpr RE::FormID kFavorJarlsMakeFriends = 0x087E24;  // FavorJarlsMakeFriendsScript: the thane flags",
           "\tinline constexpr RE::FormID kWICourier = 0x039F82;              // WICourierScript.addItemToContainer",
+          "\tinline constexpr RE::FormID kWICourierContainer = 0x039FB9;     // WICourierContainerRef: what the courier carries",
+          "\tinline constexpr RE::FormID kWICourierItemCount = 0x039FBB;     // WICourierItemCount: deliveries waiting (> 0 sends him)",
           "\tinline constexpr RE::FormID kGovRuling = 0x03662A;              // the court that rules its hold right now",
           "\tinline constexpr RE::FormID kGold = 0x00000F;                   // Gold001",
           "",

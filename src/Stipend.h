@@ -33,6 +33,8 @@ namespace Stipend
 		bool             ready = false;     // the plugin and the game's forms were all found, and a game is loaded
 		std::vector<Row> rows;              // in EspIds::kHolds' order
 		float            daysToPayday = 0;  // game days
+		int              courierGold = -1;  // gold the courier is carrying to you (-1: nothing waiting for him)
+		float            courierHours = 0;  // game hours since it went to him
 	};
 	Status Snapshot();  // (any thread)
 
@@ -42,5 +44,6 @@ namespace Stipend
 	// Testing: makes you Thane of a hold (-1: every hold) by setting the game's own thane flag for its ruling Jarl, or
 	// (a_on false) takes back the titles the test gave. Only the flag: no housecarl, weapon or quest. Kept in the co-save.
 	void TestThane(int a_hold, bool a_on);
+	void CourierGiveUp();  // stipends still waiting for the courier: handed to you directly now
 	void PaydayChanged();     // the payday setting changed: the next payday moves to that day
 }

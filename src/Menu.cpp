@@ -91,6 +91,9 @@ namespace Menu
 				UI::Text("Next payday: %s, %s.", day, WhenPayday(st.daysToPayday).c_str());
 				Hint("Become a hold's Thane and its Jarl pays you a stipend every week, from the first payday after.");
 			}
+			if (st.courierGold >= 0) {
+				UI::Text("The courier is on his way with %d gold (for %.0f hours now).", st.courierGold, st.courierHours);
+			}
 			Hint("The Jarl who rules the hold sends the stipend: if the civil war or the peace council replaces them, you're "
 				 "no longer Thane there until the new Jarl names you Thane too.");
 
@@ -150,6 +153,9 @@ namespace Menu
 					Stipend::PayNow();
 				}
 			}
+			if (st.courierGold >= 0 && UI::Button("Courier gives up now")) {
+				Stipend::CourierGiveUp();
+			}
 		}
 
 		void __stdcall SettingsPage()
@@ -167,6 +173,11 @@ namespace Menu
 			c |= UI::Checkbox("By courier, with a letter from the Jarl", &v.byCourier);
 			Hint(v.byCourier ? "The courier finds you and hands over the gold with the Jarl's letter."
 			                 : "No courier and no letter: the gold goes straight into your purse on payday.");
+			if (v.byCourier) {
+				c |= UI::SliderInt("Courier gives up after (hours)", &v.courierHours, 0, 168);
+				Hint(v.courierHours > 0 ? "If he hasn't reached you by then, the gold and the letter are handed to you directly."
+				                        : "0: wait for him however long it takes.");
+			}
 
 			UI::SeparatorText("Payday");
 			if (UI::Combo("Paid every", &v.payday, Config::kDays.data(), static_cast<int>(Config::kDays.size()))) {

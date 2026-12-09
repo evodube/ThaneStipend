@@ -27,6 +27,8 @@ namespace EspIds
 	// Skyrim.esm
 	inline constexpr RE::FormID kFavorJarlsMakeFriends = 0x087E24;  // FavorJarlsMakeFriendsScript: the thane flags
 	inline constexpr RE::FormID kWICourier = 0x039F82;              // WICourierScript.addItemToContainer
+	inline constexpr RE::FormID kWICourierContainer = 0x039FB9;     // WICourierContainerRef: what the courier carries
+	inline constexpr RE::FormID kWICourierItemCount = 0x039FBB;     // WICourierItemCount: deliveries waiting (> 0 sends him)
 	inline constexpr RE::FormID kGovRuling = 0x03662A;              // the court that rules its hold right now
 	inline constexpr RE::FormID kGold = 0x00000F;                   // Gold001
 
