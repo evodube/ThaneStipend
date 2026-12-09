@@ -3,6 +3,7 @@
 #include "Stipend.h"
 #include "Config.h"
 #include "EspIds.h"
+#include "Lang.h"
 
 namespace Stipend
 {
@@ -278,7 +279,9 @@ namespace Stipend
 			return gold;
 		}
 
-		void Announce(const std::vector<const char*>& a_holds, int a_gold)
+		std::string HoldName(std::size_t a_i) { return Lang::T(fmt::format("hold.{}.name", kHolds[a_i].key)); }
+
+		void Announce(const std::vector<std::string>& a_holds, int a_gold)
 		{
 			if (a_holds.empty() || !Config::Get().msgSent) {
 				return;
@@ -286,19 +289,19 @@ namespace Stipend
 			const auto n = a_holds.size();
 			if (Config::Get().byCourier) {
 				if (n == 1) {
-					Notify(fmt::format("Your stipend from {} is on its way by courier.", a_holds[0]));
+					Notify(Lang::F("msg.courier.one", a_holds[0]));
 				} else if (n == 2) {
-					Notify(fmt::format("Your stipends from {} and {} are on their way by courier.", a_holds[0], a_holds[1]));
+					Notify(Lang::F("msg.courier.two", a_holds[0], a_holds[1]));
 				} else {
-					Notify(fmt::format("Your stipends from {} holds are on their way by courier.", n));
+					Notify(Lang::F("msg.courier.many", n));
 				}
 			} else {
 				if (n == 1) {
-					Notify(fmt::format("Your stipend from {}: {} gold.", a_holds[0], a_gold));
+					Notify(Lang::F("msg.direct.one", a_holds[0], a_gold));
 				} else if (n == 2) {
-					Notify(fmt::format("Your stipends from {} and {}: {} gold.", a_holds[0], a_holds[1], a_gold));
+					Notify(Lang::F("msg.direct.two", a_holds[0], a_holds[1], a_gold));
 				} else {
-					Notify(fmt::format("Your stipends from {} holds: {} gold.", n, a_gold));
+					Notify(Lang::F("msg.direct.many", n, a_gold));
 				}
 			}
 		}
@@ -345,8 +348,7 @@ namespace Stipend
 			}
 			spdlog::info("Courier: {}: {} gold and {} letter{} handed to you directly", a_why, gold, letters, letters == 1 ? "" : "s");
 			if ((gold > 0 || letters > 0) && Config::Get().msgSent) {
-				Notify(gold > 0 ? fmt::format("The courier never found you. Your stipend ({} gold) was delivered to you directly.", gold)
-				                : "The courier never found you. Your stipend was delivered to you directly.");
+				Notify(gold > 0 ? Lang::F("msg.fallback.gold", gold) : Lang::T("msg.fallback"));
 			}
 			g_pend = {};
 		}
@@ -436,7 +438,7 @@ namespace Stipend
 
 			// every payday since the last check: one when playing on, more when slept / waited through
 			const int paydays = 1 + static_cast<int>(std::floor((now - g_nextPay) / 7.0f));
-			std::vector<const char*> sent;
+			std::vector<std::string> sent;
 			int                      total = 0;
 			for (std::size_t i = 0; i < kHoldCount; ++i) {
 				const auto& s = g_state[i];
@@ -449,7 +451,7 @@ namespace Stipend
 				}
 				owed = (std::min)(owed, Config::Get().backPayWeeks);
 				if (const int gold = owed > 0 ? Send(i, owed) : -1; gold >= 0) {
-					sent.push_back(kHolds[i].name);
+					sent.push_back(HoldName(i));
 					total += gold;
 				}
 			}
@@ -627,8 +629,8 @@ namespace Stipend
 		for (std::size_t i = 0; i < kHoldCount; ++i) {
 			const auto& h = kHolds[i];
 			Row         r;
-			r.title = h.title;
-			r.jarl = g_now[i].side == 1 ? h.sons.name : h.imp.name;
+			r.title = Lang::T(fmt::format("hold.{}.title", h.key));
+			r.jarl = Lang::T(fmt::format("jarl.{}", g_now[i].side == 1 ? h.sons.key : h.imp.key));
 			r.thane = g_now[i].thane;
 			r.weekly = Weekly(h);
 			r.paid = g_state[i].paid;
@@ -646,7 +648,7 @@ namespace Stipend
 			if (!InGameNow()) {
 				return;
 			}
-			std::vector<const char*> sent;
+			std::vector<std::string> sent;
 			int                      total = 0;
 			{
 				std::lock_guard lk(g_mtx);
@@ -655,7 +657,7 @@ namespace Stipend
 						continue;
 					}
 					if (const int gold = g_now[i].thane ? Send(i, 1) : -1; gold >= 0) {
-						sent.push_back(kHolds[i].name);
+						sent.push_back(HoldName(i));
 						total += gold;
 					}
 				}

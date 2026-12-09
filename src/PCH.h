@@ -17,7 +17,9 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <cctype>
 #include <filesystem>
+#include <fstream>
 #include <map>
 #include <mutex>
 #include <string>

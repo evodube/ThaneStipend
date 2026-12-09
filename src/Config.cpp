@@ -11,6 +11,12 @@ namespace Config
 		const char* kPath = "Data\\SKSE\\Plugins\\ThaneStipend.ini";
 
 		int  ReadInt(const char* a_sec, const char* a_key, int a_def) { return ::GetPrivateProfileIntA(a_sec, a_key, a_def, kPath); }
+		std::string ReadStr(const char* a_sec, const char* a_key)
+		{
+			char buf[128]{};
+			::GetPrivateProfileStringA(a_sec, a_key, "", buf, sizeof(buf), kPath);
+			return buf;
+		}
 		void Write(const char* a_sec, const char* a_key, const std::string& a_val) { ::WritePrivateProfileStringA(a_sec, a_key, a_val.c_str(), kPath); }
 	}
 
@@ -24,6 +30,10 @@ namespace Config
 		g_s.backPayWeeks = std::clamp(ReadInt("Stipend", "BackPayWeeks", d.backPayWeeks), 1, 52);
 		g_s.byCourier = ReadInt("Stipend", "Courier", d.byCourier ? 1 : 0) != 0;
 		g_s.courierHours = std::clamp(ReadInt("Stipend", "CourierHours", d.courierHours), 0, 720);
+		g_s.language = ReadStr("General", "Language");
+		if (g_s.language == "auto") {
+			g_s.language.clear();
+		}
 		g_s.msgSent = ReadInt("Messages", "Sent", d.msgSent ? 1 : 0) != 0;
 		spdlog::info("Settings: {} gold a week from a major hold, {} from a minor one, paid each {} {}, up to {} weeks of back pay",
 			g_s.goldMajor, g_s.goldMinor, kDays[g_s.payday], g_s.byCourier ? "by courier" : "straight to you", g_s.backPayWeeks);
@@ -38,6 +48,7 @@ namespace Config
 		Write("Stipend", "BackPayWeeks", std::to_string(g_s.backPayWeeks));
 		Write("Stipend", "Courier", g_s.byCourier ? "1" : "0");
 		Write("Stipend", "CourierHours", std::to_string(g_s.courierHours));
+		Write("General", "Language", g_s.language);
 		Write("Messages", "Sent", g_s.msgSent ? "1" : "0");
 	}
 

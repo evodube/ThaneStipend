@@ -21,7 +21,7 @@ namespace Stipend
 
 	struct Row
 	{
-		const char* title = "";
+		std::string title;       // (in the player's language)
 		std::string jarl;        // the Jarl ruling the hold, as far as can be told
 		bool        thane = false;
 		int         weekly = 0;  // gold a week

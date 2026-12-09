@@ -7,6 +7,7 @@
 #include "Menu.h"
 #include "BuildFlags.h"
 #include "Config.h"
+#include "Lang.h"
 #include "Stipend.h"
 
 #define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
@@ -23,25 +24,50 @@ namespace Menu
 			UI::TextDisabled("%s", a_text);
 			UI::Spacing();
 		}
+		void Hint(const std::string& a_text) { Hint(a_text.c_str()); }
+
+		const char* L(std::string_view a_key) { return Lang::T(a_key).c_str(); }
+
+		// a widget's label in the player's language, its ImGui id the key (two labels translated alike can't clash)
+		std::string W(std::string_view a_key) { return fmt::format("{}##{}", Lang::T(a_key), a_key); }
+
+		// the game's own (translated) names of the days, Sundas to Loredas
+		const std::array<std::string, 7>& Days()
+		{
+			static std::array<std::string, 7> days;
+			static bool                       done = false;
+			if (!done) {
+				constexpr std::array<const char*, 7> gmst{ "sDaySunday", "sDayMonday", "sDayTuesday", "sDayWednesday",
+					"sDayThursday", "sDayFriday", "sDaySaturday" };
+				auto* gs = RE::GameSettingCollection::GetSingleton();
+				for (std::size_t i = 0; i < 7; ++i) {
+					auto*       set = gs ? gs->GetSetting(gmst[i]) : nullptr;
+					const auto* v = set ? set->GetString() : nullptr;
+					days[i] = v && *v ? v : Config::kDays[i];
+				}
+				done = gs != nullptr;
+			}
+			return days;
+		}
 
 		std::string WhenPayday(float a_days)
 		{
 			const int hours = static_cast<int>(std::ceil(a_days * 24.0f));
 			if (hours <= 1) {
-				return "within the hour";
+				return Lang::T("when.hour");
 			}
 			if (hours < 24) {
-				return fmt::format("in {} hours", hours);
+				return Lang::F("when.hours", hours);
 			}
 			const int days = static_cast<int>(std::round(a_days));
-			return days == 1 ? "tomorrow" : fmt::format("in {} days", days);
+			return days == 1 ? Lang::T("when.tomorrow") : Lang::F("when.days", days);
 		}
 
 		void __stdcall HoldsPage()
 		{
 			const auto st = Stipend::Snapshot();
 			if (!st.ready) {
-				Hint("Load a game to see your holds.");
+				Hint(L("holds.load"));
 				return;
 			}
 
@@ -52,51 +78,50 @@ namespace Menu
 					weekly += r.weekly;
 				}
 			}
-			UI::SeparatorText(fmt::format("Thane of {} of 9 holds", thanes).c_str());
+			UI::SeparatorText(Lang::F("holds.count", thanes).c_str());
 			if (UI::BeginTable("holds", 5, UI::ImGuiTableFlags_RowBg | UI::ImGuiTableFlags_Borders | UI::ImGuiTableFlags_SizingStretchProp)) {
-				UI::TableSetupColumn("Hold");
-				UI::TableSetupColumn("Jarl");
-				UI::TableSetupColumn("Thane");
-				UI::TableSetupColumn("A week");
-				UI::TableSetupColumn("Paid so far");
+				UI::TableSetupColumn(L("col.hold"));
+				UI::TableSetupColumn(L("col.jarl"));
+				UI::TableSetupColumn(L("col.thane"));
+				UI::TableSetupColumn(L("col.week"));
+				UI::TableSetupColumn(L("col.paid"));
 				UI::TableHeadersRow();
 				for (const auto& r : st.rows) {
 					UI::TableNextRow();
 					UI::TableNextColumn();
-					UI::Text("%s", r.title);
+					UI::Text("%s", r.title.c_str());
 					UI::TableNextColumn();
 					UI::Text("%s", r.jarl.c_str());
 					UI::TableNextColumn();
 					if (r.thane) {
-						UI::Text("Yes");
+						UI::Text("%s", L("yes"));
 					} else {
-						UI::TextDisabled("No");
+						UI::TextDisabled("%s", L("no"));
 					}
 					UI::TableNextColumn();
 					if (r.thane) {
-						UI::Text("%d gold", r.weekly);
+						UI::Text("%s", Lang::F("gold", r.weekly).c_str());
 					} else {
-						UI::TextDisabled("%d gold", r.weekly);
+						UI::TextDisabled("%s", Lang::F("gold", r.weekly).c_str());
 					}
 					UI::TableNextColumn();
-					UI::Text("%d gold", r.paid);
+					UI::Text("%s", Lang::F("gold", r.paid).c_str());
 				}
 				UI::EndTable();
 			}
 
 			UI::Spacing();
-			const auto& day = Config::kDays[Config::Get().payday];
+			const auto& day = Days()[Config::Get().payday];
 			if (thanes) {
-				UI::Text("Next payday: %s, %s. %d gold a week in all.", day, WhenPayday(st.daysToPayday).c_str(), weekly);
+				UI::Text("%s", Lang::F("payday.total", day, WhenPayday(st.daysToPayday), weekly).c_str());
 			} else {
-				UI::Text("Next payday: %s, %s.", day, WhenPayday(st.daysToPayday).c_str());
-				Hint("Become a hold's Thane and its Jarl pays you a stipend every week, from the first payday after.");
+				UI::Text("%s", Lang::F("payday", day, WhenPayday(st.daysToPayday)).c_str());
+				Hint(L("holds.become"));
 			}
 			if (st.courierGold >= 0) {
-				UI::Text("The courier is on his way with %d gold (for %.0f hours now).", st.courierGold, st.courierHours);
+				UI::Text("%s", Lang::F("holds.courier", st.courierGold, static_cast<int>(st.courierHours)).c_str());
 			}
-			Hint("The Jarl who rules the hold sends the stipend: if the civil war or the peace council replaces them, you're "
-				 "no longer Thane there until the new Jarl names you Thane too.");
+			Hint(L("holds.civilwar"));
 
 #if TS_TESTING
 			UI::SeparatorText("Testing");
@@ -113,9 +138,9 @@ namespace Menu
 					UI::PushID(hold);
 					UI::TableNextRow();
 					UI::TableNextColumn();
-					UI::Text("%s%s", r.title, r.testThane ? "  (test)" : "");
+					UI::Text("%s%s", r.title.c_str(), r.testThane ? "  (test)" : "");
 					UI::TableNextColumn();
-					UI::Text("%d gold", r.weekly);
+					UI::Text("%s", Lang::F("gold", r.weekly).c_str());
 					UI::TableNextColumn();
 					if (r.testThane) {
 						if (UI::Button("Take back")) {
@@ -166,40 +191,74 @@ namespace Menu
 			auto& v = Config::Edit();
 			bool  c = false;
 
-			UI::SeparatorText("Stipend");
-			c |= UI::SliderInt("Gold a week: major hold", &v.goldMajor, 0, 1000);
-			Hint("Whiterun, Haafingar, Eastmarch, the Rift and the Reach.");
-			c |= UI::SliderInt("Gold a week: minor hold", &v.goldMinor, 0, 1000);
-			Hint("Falkreath, Hjaalmarch, the Pale and Winterhold.");
+			UI::SeparatorText(L("set.stipend"));
+			c |= UI::SliderInt(W("set.major").c_str(), &v.goldMajor, 0, 1000);
+			Hint(L("set.major.hint"));
+			c |= UI::SliderInt(W("set.minor").c_str(), &v.goldMinor, 0, 1000);
+			Hint(L("set.minor.hint"));
 
-			UI::SeparatorText("Delivery");
-			c |= UI::Checkbox("By courier, with a letter from the Jarl", &v.byCourier);
-			Hint(v.byCourier ? "The courier finds you and hands over the gold with the Jarl's letter."
-			                 : "No courier and no letter: the gold goes straight into your purse on payday.");
+			UI::SeparatorText(L("set.delivery"));
+			c |= UI::Checkbox(W("set.courier").c_str(), &v.byCourier);
+			Hint(L(v.byCourier ? "set.courier.on" : "set.courier.off"));
 			if (v.byCourier) {
-				c |= UI::SliderInt("Courier gives up after (hours)", &v.courierHours, 0, 168);
-				Hint(v.courierHours > 0 ? "If he hasn't reached you by then, the gold and the letter are handed to you directly."
-				                        : "0: wait for him however long it takes.");
+				c |= UI::SliderInt(W("set.courierhours").c_str(), &v.courierHours, 0, 168);
+				Hint(L(v.courierHours > 0 ? "set.courierhours.on" : "set.courierhours.off"));
 			}
 
-			UI::SeparatorText("Payday");
-			if (UI::Combo("Paid every", &v.payday, Config::kDays.data(), static_cast<int>(Config::kDays.size()))) {
+			UI::SeparatorText(L("set.payday"));
+			const auto&                days = Days();
+			std::array<const char*, 7> items{};
+			for (std::size_t i = 0; i < 7; ++i) {
+				items[i] = days[i].c_str();
+			}
+			if (UI::Combo(W("set.paidevery").c_str(), &v.payday, items.data(), 7)) {
 				c = true;
 				Stipend::PaydayChanged();
 			}
-			Hint("From 8 in the morning.");
-			c |= UI::SliderInt("Back pay: weeks at most", &v.backPayWeeks, 1, 52);
-			Hint("Paydays slept, waited or travelled through are paid all at once, up to this many weeks.");
+			Hint(L("set.payday.hint"));
+			c |= UI::SliderInt(W("set.backpay").c_str(), &v.backPayWeeks, 1, 52);
+			Hint(L("set.backpay.hint"));
 
-			UI::SeparatorText("Messages");
-			c |= UI::Checkbox(v.byCourier ? "\"Your stipend from Whiterun is on its way by courier.\""
-			                              : "\"Your stipend from Whiterun: 100 gold.\"", &v.msgSent);
+			UI::SeparatorText(L("set.messages"));
+			const auto example = v.byCourier ? Lang::F("msg.courier.one", Lang::T("hold.Whiterun.name"))
+			                                 : Lang::F("msg.direct.one", Lang::T("hold.Whiterun.name"), v.goldMajor);
+			c |= UI::Checkbox(fmt::format("\"{}\"##msgSent", example).c_str(), &v.msgSent);
+
+			UI::SeparatorText(L("set.language"));
+			static const auto langs = Lang::Available();
+			const auto        game = Lang::Game();
+			const auto        gameName = [&] {
+                for (const auto& l : langs) {
+                    if (l.file == game) {
+                        return l.name;
+                    }
+                }
+                return game;
+			}();
+			std::vector<std::string> names{ Lang::F("set.language.game", gameName) };
+			int                      sel = 0;
+			for (std::size_t i = 0; i < langs.size(); ++i) {
+				names.push_back(langs[i].name);
+				if (!v.language.empty() && langs[i].file == v.language) {
+					sel = static_cast<int>(i) + 1;
+				}
+			}
+			std::vector<const char*> ptrs;
+			for (const auto& n : names) {
+				ptrs.push_back(n.c_str());
+			}
+			if (UI::Combo("##language", &sel, ptrs.data(), static_cast<int>(ptrs.size()))) {
+				v.language = sel == 0 ? std::string{} : langs[sel - 1].file;
+				Lang::Load(v.language);
+				c = true;
+			}
+			Hint(L("set.language.hint"));
 
 			if (c) {
 				Config::Save();
 			}
 			UI::Spacing();
-			Hint("Saved to ThaneStipend.ini as you change them.");
+			Hint(L("set.saved"));
 		}
 	}
 
@@ -209,9 +268,10 @@ namespace Menu
 			spdlog::info("SKSE Menu Framework not installed: settings are in ThaneStipend.ini");
 			return;
 		}
-		SKSEMenuFramework::SetSection("Thane Stipend");
-		SKSEMenuFramework::AddSectionItem("Holds", HoldsPage);
-		SKSEMenuFramework::AddSectionItem("Settings", SettingsPage);
+		// (the page names are taken when the pages are added: in the language set or the game's, as far as it's known now)
+		SKSEMenuFramework::SetSection(L("menu.section"));
+		SKSEMenuFramework::AddSectionItem(L("menu.holds"), HoldsPage);
+		SKSEMenuFramework::AddSectionItem(L("menu.settings"), SettingsPage);
 		spdlog::info("Pages added to SKSE Menu Framework");
 	}
 }

@@ -34,16 +34,17 @@ namespace EspIds
 
 	struct Jarl
 	{
-		const char* name;    // as signed in messages and the menu
+		const char* key;     // Translations: jarl.<key>; ThaneStipend.esp: TS_Letter<key>
+		const char* name;    // English, for the log
 		RE::FormID  ref;     // Skyrim.esm: the Jarl's reference
 		RE::FormID  letter;  // ThaneStipend.esp: their letter
 	};
 
 	struct Hold
 	{
-		const char* key;       // ThaneStipend.ini and the co-save
-		const char* name;      // "Your stipend from the Rift..."
-		const char* title;     // the menu
+		const char* key;       // the co-save; Translations: hold.<key>.name / .title
+		const char* name;      // English, for the log
+		const char* title;     // English, for the log
 		bool        majorHold; // the five major holds pay the major stipend
 		const char* impFlag;   // FavorJarlsMakeFriendsScript property: Thane under the Imperial-side Jarl
 		const char* sonsFlag;  // ... under the Stormcloak-side Jarl
@@ -53,14 +54,14 @@ namespace EspIds
 
 	inline constexpr std::size_t kHoldCount = 9;
 	inline constexpr std::array<Hold, kHoldCount> kHolds{ {
-		{ "Whiterun", "Whiterun", "Whiterun Hold", true, "WhiterunImpGetOutofJail", "WhiterunSonsGetOutofJail", { "Balgruuf the Greater", 0x01A677, kLetterBalgruuf }, { "Vignar Gray-Mane", 0x01A6A1, kLetterVignar } },
-		{ "Haafingar", "Haafingar", "Haafingar", true, "HaafingarImpGetOutofJail", "HaafingarSonsGetOutofJail", { "Elisif the Fair", 0x0198C1, kLetterElisif }, { "", 0, 0 } },
-		{ "Eastmarch", "Eastmarch", "Eastmarch", true, "EastmarchImpGetOutofJail", "EastmarchSonsGetOutofJail", { "Brunwulf Free-Winter", 0x01B117, kLetterBrunwulf }, { "Ulfric Stormcloak", 0x01B131, kLetterUlfric } },
-		{ "Rift", "the Rift", "The Rift", true, "RiftImpGetOutofJail", "RiftSonsGetOutofJail", { "Maven Black-Briar", 0x019DD1, kLetterMaven }, { "Laila Law-Giver", 0x019DEA, kLetterLaila } },
-		{ "Reach", "the Reach", "The Reach", true, "ReachImpGetOutofJail", "ReachSonsGetOutofJail", { "Igmund", 0x019903, kLetterIgmund }, { "Thongvor Silver-Blood", 0x0198E3, kLetterThongvor } },
-		{ "Falkreath", "Falkreath", "Falkreath Hold", false, "FalkreathImpGetOutofJail", "FalkreathSonsGetOutofJail", { "Siddgeir", 0x019822, kLetterSiddgeir }, { "Dengeir of Stuhn", 0x01981B, kLetterDengeir } },
-		{ "Hjaalmarch", "Hjaalmarch", "Hjaalmarch", false, "HjaalmarchImpGetOutofJail", "HjaalmarchSonsGetOutofJail", { "Idgrod Ravencrone", 0x01AA66, kLetterIdgrod }, { "Sorli the Builder", 0x01AA57, kLetterSorli } },
-		{ "Pale", "the Pale", "The Pale", false, "PaleImpGetOutofJail", "PaleSonsGetOutofJail", { "Brina Merilis", 0x01A6B8, kLetterBrina }, { "Skald the Elder", 0x01A6C0, kLetterSkald } },
-		{ "Winterhold", "Winterhold", "Winterhold", false, "WinterholdImpGetOutofJail", "WinterholdSonsGetOutofJail", { "Kraldar", 0x01C190, kLetterKraldar }, { "Korir", 0x01C1B5, kLetterKorir } },
+		{ "Whiterun", "Whiterun", "Whiterun Hold", true, "WhiterunImpGetOutofJail", "WhiterunSonsGetOutofJail", { "Balgruuf", "Balgruuf the Greater", 0x01A677, kLetterBalgruuf }, { "Vignar", "Vignar Gray-Mane", 0x01A6A1, kLetterVignar } },
+		{ "Haafingar", "Haafingar", "Haafingar", true, "HaafingarImpGetOutofJail", "HaafingarSonsGetOutofJail", { "Elisif", "Elisif the Fair", 0x0198C1, kLetterElisif }, { "", "", 0, 0 } },
+		{ "Eastmarch", "Eastmarch", "Eastmarch", true, "EastmarchImpGetOutofJail", "EastmarchSonsGetOutofJail", { "Brunwulf", "Brunwulf Free-Winter", 0x01B117, kLetterBrunwulf }, { "Ulfric", "Ulfric Stormcloak", 0x01B131, kLetterUlfric } },
+		{ "Rift", "the Rift", "The Rift", true, "RiftImpGetOutofJail", "RiftSonsGetOutofJail", { "Maven", "Maven Black-Briar", 0x019DD1, kLetterMaven }, { "Laila", "Laila Law-Giver", 0x019DEA, kLetterLaila } },
+		{ "Reach", "the Reach", "The Reach", true, "ReachImpGetOutofJail", "ReachSonsGetOutofJail", { "Igmund", "Igmund", 0x019903, kLetterIgmund }, { "Thongvor", "Thongvor Silver-Blood", 0x0198E3, kLetterThongvor } },
+		{ "Falkreath", "Falkreath", "Falkreath Hold", false, "FalkreathImpGetOutofJail", "FalkreathSonsGetOutofJail", { "Siddgeir", "Siddgeir", 0x019822, kLetterSiddgeir }, { "Dengeir", "Dengeir of Stuhn", 0x01981B, kLetterDengeir } },
+		{ "Hjaalmarch", "Hjaalmarch", "Hjaalmarch", false, "HjaalmarchImpGetOutofJail", "HjaalmarchSonsGetOutofJail", { "Idgrod", "Idgrod Ravencrone", 0x01AA66, kLetterIdgrod }, { "Sorli", "Sorli the Builder", 0x01AA57, kLetterSorli } },
+		{ "Pale", "the Pale", "The Pale", false, "PaleImpGetOutofJail", "PaleSonsGetOutofJail", { "Brina", "Brina Merilis", 0x01A6B8, kLetterBrina }, { "Skald", "Skald the Elder", 0x01A6C0, kLetterSkald } },
+		{ "Winterhold", "Winterhold", "Winterhold", false, "WinterholdImpGetOutofJail", "WinterholdSonsGetOutofJail", { "Kraldar", "Kraldar", 0x01C190, kLetterKraldar }, { "Korir", "Korir", 0x01C1B5, kLetterKorir } },
 	} };
 }
