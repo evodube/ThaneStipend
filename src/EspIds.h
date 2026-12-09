@@ -23,27 +23,6 @@ namespace EspIds
 	inline constexpr RE::FormID kLetterSkald = 0x80E;
 	inline constexpr RE::FormID kLetterKraldar = 0x80F;
 	inline constexpr RE::FormID kLetterKorir = 0x810;
-	inline constexpr RE::FormID kOwedWhiterun = 0x830;
-	inline constexpr RE::FormID kOwedHaafingar = 0x831;
-	inline constexpr RE::FormID kOwedEastmarch = 0x832;
-	inline constexpr RE::FormID kOwedRift = 0x833;
-	inline constexpr RE::FormID kOwedReach = 0x834;
-	inline constexpr RE::FormID kOwedFalkreath = 0x835;
-	inline constexpr RE::FormID kOwedHjaalmarch = 0x836;
-	inline constexpr RE::FormID kOwedPale = 0x837;
-	inline constexpr RE::FormID kOwedWinterhold = 0x838;
-	inline constexpr RE::FormID kStewardQuest = 0x840;
-	inline constexpr RE::FormID kStewardBranch = 0x841;
-	inline constexpr RE::FormID kStewardTopic = 0x842;
-	inline constexpr RE::FormID kStewardInfoWhiterun = 0x850;
-	inline constexpr RE::FormID kStewardInfoHaafingar = 0x851;
-	inline constexpr RE::FormID kStewardInfoEastmarch = 0x852;
-	inline constexpr RE::FormID kStewardInfoRift = 0x853;
-	inline constexpr RE::FormID kStewardInfoReach = 0x854;
-	inline constexpr RE::FormID kStewardInfoFalkreath = 0x855;
-	inline constexpr RE::FormID kStewardInfoHjaalmarch = 0x856;
-	inline constexpr RE::FormID kStewardInfoPale = 0x857;
-	inline constexpr RE::FormID kStewardInfoWinterhold = 0x858;
 
 	// Skyrim.esm
 	inline constexpr RE::FormID kFavorJarlsMakeFriends = 0x087E24;  // FavorJarlsMakeFriendsScript: the thane flags
