@@ -7,6 +7,7 @@
 #include "Menu.h"
 #include "BuildFlags.h"
 #include "Config.h"
+#include "GameCursor.h"
 #include "Lang.h"
 #include "Stipend.h"
 
@@ -25,6 +26,70 @@ namespace Menu
 			UI::Spacing();
 		}
 		void Hint(const std::string& a_text) { Hint(a_text.c_str()); }
+
+		// ---------------------------------------------------------------- the cursor
+		// The game's own cursor over the Thane Stipend pages, as in Hearthsworn's ledger: a cursor mod's (read from its
+		// Interface\cursormenu.swf), else the drawing of the vanilla one the mod ships. Drawn over everything at the
+		// mouse, in place of SKSE Menu Framework's arrow; the pointer (a cursor mod's glow or gem lit) over something
+		// clickable, a little smaller while the button is down.
+		struct Cursor
+		{
+			UI::ImTextureID arrow = nullptr, pointer = nullptr;
+			float           w = 128.0f, h = 128.0f;  // the pictures, in pixels
+			float           hotX = 1.0f, hotY = 1.0f;  // the pointing pixel
+			float           height = 58.0f;            // drawn height at 1080p (vanilla: 42 px in a 640x480 movie, at 0.62)
+			bool            tried = false;
+		};
+
+		const Cursor& GetCursor()
+		{
+			static Cursor c;
+			if (!c.tried) {
+				c.tried = true;
+				GameCursor::Found gc;
+				if (GameCursor::Read(gc)) {
+					c.arrow = SKSEMenuFramework::LoadTexture(gc.arrow);
+					c.pointer = SKSEMenuFramework::LoadTexture(gc.pointer);
+					c.w = static_cast<float>(gc.w);
+					c.h = static_cast<float>(gc.h);
+					c.hotX = gc.hotX;
+					c.hotY = gc.hotY;
+					c.height = gc.height;
+				}
+				if (!c.arrow) {
+					c = Cursor{};
+					c.tried = true;
+					c.arrow = c.pointer = SKSEMenuFramework::LoadTexture("Data\\SKSE\\Plugins\\ThaneStipend\\cursor.png");
+					spdlog::info("Cursor: {}", c.arrow ? "the vanilla cursor's drawing" : "cursor.png not loaded: SKSE Menu Framework's arrow");
+				}
+				if (!c.pointer) {
+					c.pointer = c.arrow;
+				}
+			}
+			return c;
+		}
+
+		void DrawCursor()
+		{
+			const auto& c = GetCursor();
+			auto*       io = UI::GetIO();
+			if (!c.arrow || !io) {
+				return;
+			}
+			UI::SetMouseCursor(UI::ImGuiMouseCursor_None);  // (ImGui then draws no arrow of its own)
+			const float scale = c.height / c.h * (io->DisplaySize.y > 0.0f ? io->DisplaySize.y / 1080.0f : 1.0f) *
+			                    (UI::IsMouseDown(UI::ImGuiMouseButton_Left) ? 0.9f : 1.0f);
+			const auto  m = io->MousePos;
+			const UI::ImVec2 a{ m.x - c.hotX * scale, m.y - c.hotY * scale };
+			const UI::ImVec2 b{ a.x + c.w * scale, a.y + c.h * scale };
+			UI::ImDrawListManager::AddImage(UI::GetForegroundDrawList(), UI::IsAnyItemHovered() ? c.pointer : c.arrow, a, b, { 0.0f, 0.0f },
+				{ 1.0f, 1.0f }, 0xFFFFFFFF);
+		}
+
+		struct CursorAtEnd  // (drawn last, whatever way a page returns)
+		{
+			~CursorAtEnd() { DrawCursor(); }
+		};
 
 		const char* L(std::string_view a_key) { return Lang::T(a_key).c_str(); }
 
@@ -65,6 +130,7 @@ namespace Menu
 
 		void __stdcall HoldsPage()
 		{
+			const CursorAtEnd cursor;
 			const auto st = Stipend::Snapshot();
 			if (!st.ready) {
 				Hint(L("holds.load"));
@@ -191,6 +257,7 @@ namespace Menu
 
 		void __stdcall SettingsPage()
 		{
+			const CursorAtEnd cursor;
 			auto& v = Config::Edit();
 			bool  c = false;
 

@@ -10,6 +10,7 @@
     "simpleini",
     "spdlog",
     "toml11",
-    "xbyak"
+    "xbyak",
+    "zlib"
   ]
 }

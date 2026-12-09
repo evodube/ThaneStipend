@@ -17,6 +17,7 @@ Works with SE 1.5.97, AE 1.6.x and 1.7.x (Steam and GOG) from one DLL. Changes n
 - **The courier never turns up?** He only sets out when you arrive somewhere new (a town, a city, an inn). If he hasn't reached you within 24 game hours of payday (changeable, or 0 to wait for ever), the gold and the letter are handed to you directly.
 - **Slept, waited or travelled through a payday?** The stipends you missed are paid all at once, up to four weeks (changeable).
 - **The civil war and the peace council**: the game keeps a separate Thane title for each side's Jarl. When a hold changes hands, you're no longer Thane there (as with the guards' pardon) and its stipend stops until the new Jarl names you Thane too.
+- **The game's own cursor** over the menu pages, as in Hearthsworn: a cursor mod's (its `Interface\cursormenu.swf`, read when the menu first opens), else a drawing of the vanilla one.
 - A corner message says when stipends are on their way ("Your stipend from Whiterun is on its way by courier."), and can be switched off.
 - **SKSE Menu Framework** > Thane Stipend:
   - **Holds**: every hold with its Jarl, whether you're its Thane, its weekly stipend and what it has paid you so far, and the next payday. **Testing** (only in builds made for testing; Nexus releases leave it out of the DLL): per hold, **Make me Thane** (sets only the game's Thane flag for the ruling Jarl: no housecarl, weapon or quest; **Take back** undoes it) and **Send a week** (that hold's stipend now), plus the same for every hold at once.

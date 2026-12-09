@@ -176,6 +176,7 @@ jobs:
           Copy-Item ThaneStipend.ini "$out/Data/SKSE/Plugins/"
           Copy-Item ThaneStipend.esp "$out/Data/"
           Copy-Item LICENSE.txt "$p/"
+          Copy-Item assets/cursor.png "$p/"
           Copy-Item translations/*.txt "$p/Translations/"
 
       - name: Publish package to dist branch

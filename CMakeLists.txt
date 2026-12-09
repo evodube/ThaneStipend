@@ -15,9 +15,14 @@ include(extern/CommonLibSSE-NG/cmake/CommonLibSSE.cmake)
 add_commonlibsse_plugin(${PROJECT_NAME}
     AUTHOR "evodube"
     USE_ADDRESS_LIBRARY
-    SOURCES src/main.cpp src/Config.cpp src/Lang.cpp src/Stipend.cpp src/Menu.cpp)
+    SOURCES src/main.cpp src/Config.cpp src/Lang.cpp src/Stipend.cpp src/Menu.cpp src/GameCursor.cpp)
+
+# (after add_commonlibsse_plugin: FindZLIB's regexes leave CMAKE_MATCH_* behind, which CommonLib's version parsing
+# would read as the plugin version's fourth number) - zlib: a cursor mod's cursormenu.swf (GameCursor.cpp)
+find_package(ZLIB REQUIRED)
 
 target_include_directories(${PROJECT_NAME} PRIVATE src extern/SKSEMenuFramework)
+target_link_libraries(${PROJECT_NAME} PRIVATE ZLIB::ZLIB windowscodecs ole32)
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
 target_compile_definitions(${PROJECT_NAME} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 

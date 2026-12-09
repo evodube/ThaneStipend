@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <functional>
+#include <iterator>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
