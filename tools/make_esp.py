@@ -197,7 +197,7 @@ def main():
         L.append(f'\t\t{{ "{key}", "{name}", "{title}", {"true" if major else "false"}, "{flag}ImpGetOutofJail", '
                  f'"{flag}SonsGetOutofJail", {jarl(imp)}, {jarl(sons)} }},')
     L += ["\t} };", "}", ""]
-    open(os.path.join(ROOT, "src", "EspIds.h"), "w").write("\n".join(L))
+    open(os.path.join(ROOT, "src", "EspIds.h"), "w", newline="\n").write("\n".join(L))
     print(f"wrote {PLUGIN} ({len(esp)} bytes, {COUNT} records and groups) and src/EspIds.h")
 
 

@@ -1,0 +1,168 @@
+# Thane Stipend - Français (French)
+# Starting translation: native speakers, please correct anything that doesn't match your game's own names.
+# How to translate: see english.txt.
+
+language.name = Français
+
+hold.Whiterun.name = Blancherive
+hold.Whiterun.title = Blancherive
+hold.Haafingar.name = Haafingar
+hold.Haafingar.title = Haafingar
+hold.Eastmarch.name = l'Estemarche
+hold.Eastmarch.title = Estemarche
+hold.Rift.name = la Brèche
+hold.Rift.title = La Brèche
+hold.Reach.name = le Bosquet
+hold.Reach.title = Le Bosquet
+hold.Falkreath.name = Épervine
+hold.Falkreath.title = Épervine
+hold.Hjaalmarch.name = Hjaalmarche
+hold.Hjaalmarch.title = Hjaalmarche
+hold.Pale.name = l'Étendue
+hold.Pale.title = L'Étendue
+hold.Winterhold.name = Fortdhiver
+hold.Winterhold.title = Fortdhiver
+
+jarl.Balgruuf = Balgruuf le Grand
+jarl.Vignar = Vignar Crinière-Grise
+jarl.Elisif = Elisif la Belle
+jarl.Brunwulf = Brunwulf Libre-Hiver
+jarl.Ulfric = Ulfric Sombrage
+jarl.Maven = Maven Roncenoire
+jarl.Laila = Laila Porte-Loi
+jarl.Igmund = Igmund
+jarl.Thongvor = Thongvor Sang-d'Argent
+jarl.Siddgeir = Siddgeir
+jarl.Dengeir = Dengeir de Stuhn
+jarl.Idgrod = Idgrod Corbeaucrone
+jarl.Sorli = Sorli la Bâtisseuse
+jarl.Brina = Brina Merilis
+jarl.Skald = Skald l'Ancien
+jarl.Kraldar = Kraldar
+jarl.Korir = Korir
+
+msg.courier.one = Votre allocation de {0} est en route par coursier.
+msg.courier.two = Vos allocations de {0} et de {1} sont en route par coursier.
+msg.courier.many = Vos allocations de {0} châtellenies sont en route par coursier.
+msg.direct.one = Votre allocation de {0} : {1} pièces d'or.
+msg.direct.two = Vos allocations de {0} et de {1} : {2} pièces d'or.
+msg.direct.many = Vos allocations de {0} châtellenies : {1} pièces d'or.
+msg.fallback.gold = Le coursier ne vous a jamais trouvé. Votre allocation ({0} pièces d'or) vous a été remise directement.
+msg.fallback = Le coursier ne vous a jamais trouvé. Votre allocation vous a été remise directement.
+
+menu.section = Allocation de Thane
+menu.holds = Châtellenies
+menu.settings = Réglages
+
+holds.load = Chargez une partie pour voir vos châtellenies.
+holds.count = Thane de {0} châtellenies sur 9
+col.hold = Châtellenie
+col.jarl = Jarl
+col.thane = Thane
+col.week = Par semaine
+col.paid = Versé jusqu'ici
+yes = Oui
+no = Non
+gold = {0} pièces d'or
+payday.total = Prochain jour de paie : {0}, {1}. {2} pièces d'or par semaine en tout.
+payday = Prochain jour de paie : {0}, {1}.
+when.hour = dans l'heure
+when.hours = dans {0} heures
+when.tomorrow = demain
+when.days = dans {0} jours
+holds.become = Devenez Thane d'une châtellenie et son jarl vous versera une allocation chaque semaine, à partir du jour de paie suivant.
+holds.courier = Le coursier est en route avec {0} pièces d'or (depuis {1} heures).
+holds.civilwar = C'est le jarl qui gouverne la châtellenie qui verse l'allocation : si la guerre civile ou le conseil de paix le remplace, vous n'y êtes plus Thane jusqu'à ce que le nouveau jarl vous nomme Thane à son tour.
+
+set.stipend = Allocation
+set.major = Or par semaine : grande châtellenie
+set.major.hint = Blancherive, Haafingar, l'Estemarche, la Brèche et le Bosquet.
+set.minor = Or par semaine : petite châtellenie
+set.minor.hint = Épervine, Hjaalmarche, l'Étendue et Fortdhiver.
+set.delivery = Livraison
+set.courier = Par coursier, avec une lettre du jarl
+set.courier.on = Le coursier vous trouve et vous remet l'or avec la lettre du jarl.
+set.courier.off = Ni coursier ni lettre : l'or va directement dans votre bourse le jour de paie.
+set.courierhours = Le coursier abandonne après (heures)
+set.courierhours.on = S'il ne vous a pas trouvé d'ici là, l'or et la lettre vous sont remis directement.
+set.courierhours.off = 0 : l'attendre aussi longtemps qu'il le faudra.
+set.payday = Jour de paie
+set.paidevery = Versée chaque
+set.payday.hint = À partir de 8 heures du matin.
+set.backpay = Arriérés : semaines au plus
+set.backpay.hint = Les jours de paie passés à dormir, attendre ou voyager sont versés en une fois, jusqu'à ce nombre de semaines.
+set.messages = Messages
+set.language = Langue
+set.language.game = Langue du jeu ({0})
+set.language.hint = Pour le menu et les messages. Les lettres des jarls sont dans la langue choisie à l'installation.
+set.saved = Enregistré dans ThaneStipend.ini à chaque modification.
+
+letter.greeting = Thane,
+
+letter.Balgruuf.title = Lettre du jarl Balgruuf
+letter.Balgruuf.body = Proventus me dit que je dois signer ceci. Pour une fois, j'en suis heureux.\n\nBlancherive vous doit beaucoup, et un jarl qui oublie ses dettes ne reste pas jarl bien longtemps. Le coursier vous apporte votre allocation de Thane de cette châtellenie.\n\nDépensez-la pour quelque chose de tranchant ou de chaud. Et si vous passez près de Fort-Dragon, il y a une place pour vous à ma table.
+letter.Balgruuf.signature = Balgruuf le Grand, jarl de Blancherive
+
+letter.Vignar.title = Lettre du jarl Vignar
+letter.Vignar.body = Blancherive est de nouveau une cité nordique, et vous avez aidé à ce qu'elle le reste.\n\nLes Crinière-Grise paient leurs dettes, et cette châtellenie aussi. Le coursier a votre allocation de Thane. Dépensez-la en bon hydromel et en meilleur acier, et saluez les Guerre-Nés de ma part en passant devant leur ferme.
+letter.Vignar.signature = Vignar Crinière-Grise, jarl de Blancherive
+
+letter.Elisif.title = Lettre du jarl Elisif
+letter.Elisif.body = Falk insiste pour dire qu'une allocation regarde le trésor et non les lettres. Je tenais tout de même à vous écrire quelques mots.\n\nSolitude tient debout grâce à des gens comme vous. Acceptez ceci, je vous prie, avec ma gratitude, en tant que Thane d'Haafingar. Et venez au Palais Bleu quand vous êtes en ville. La cour est bien moins ennuyeuse quand vous y êtes.
+letter.Elisif.signature = Elisif la Belle, jarl de Solitude
+
+letter.Brunwulf.title = Lettre du jarl Brunwulf
+letter.Brunwulf.body = Le Quartier gris a de nouveaux toits cette saison, et Vendeaume un cœur plus calme qu'avant. Vous y êtes pour quelque chose.\n\nLe coursier vous apporte votre allocation de Thane de l'Estemarche, et avec elle les remerciements de chaque Dunmer et de chaque Nordique de cette cité qui dort un peu mieux.
+letter.Brunwulf.signature = Brunwulf Libre-Hiver, jarl de Vendeaume
+
+letter.Ulfric.title = Lettre du jarl Ulfric
+letter.Ulfric.body = Bordeciel se souvient de ceux qui se tiennent à ses côtés. Vendeaume vous compte parmi eux.\n\nVotre allocation de Thane de l'Estemarche est bien peu face à ce que vous avez donné à cette châtellenie, mais elle est donnée de bon cœur. Gardez votre lame prête. Que Talos vous guide.
+letter.Ulfric.signature = Ulfric Sombrage, jarl de Vendeaume
+
+letter.Maven.title = Lettre du jarl Maven
+letter.Maven.body = Faillaise prend soin de ses amis, et vous avez été un ami utile.\n\nConsidérez cette allocation comme une marque de mon estime pour le Thane de la Brèche. Dépensez-la dans la Brèche, où elle fera du bien. Je le saurai si vous ne le faites pas.
+letter.Maven.signature = Maven Roncenoire, jarl de Faillaise
+
+letter.Laila.title = Lettre du jarl Laila
+letter.Laila.body = Je tenais à écrire ceci moi-même plutôt que de le laisser à Anuriel.\n\nFaillaise se porte mieux de vous avoir pour Thane, et le coursier vous apporte l'allocation qui vous revient de droit. La prochaine fois que vous serez en ville, venez me dire honnêtement comment va la Brèche. Peu de gens le font.
+letter.Laila.signature = Laila Porte-Loi, jarl de Faillaise
+
+letter.Igmund.title = Lettre du jarl Igmund
+letter.Igmund.body = Le Bosquet a la mémoire longue pour les torts. J'aimerais qu'il l'ait aussi pour la bonté.\n\nLe coursier vous apporte votre allocation de Thane du Bosquet, payée en bon argent de Markarth. Prenez garde sur les routes. Les Parjures se moquent bien de savoir de qui vous êtes Thane.
+letter.Igmund.signature = Igmund, jarl de Markarth
+
+letter.Thongvor.title = Lettre du jarl Thongvor
+letter.Thongvor.body = Les Sang-d'Argent ont bâti cette cité, et je compte bien la garder debout. Vous avez fait votre part.\n\nVotre allocation de Thane du Bosquet voyage avec le coursier. Dépensez-la à Markarth. La plupart des boutiques sont à nous, de toute façon.
+letter.Thongvor.signature = Thongvor Sang-d'Argent, jarl de Markarth
+
+letter.Siddgeir.title = Lettre du jarl Siddgeir
+letter.Siddgeir.body = Nenya me dit que la châtellenie vous doit une allocation de Thane d'Épervine. La voici.\n\nTâchez de ne pas tout dépenser en une soirée au Breuvage du Mort. Cela dit, moi, je le ferais.
+letter.Siddgeir.signature = Siddgeir, jarl d'Épervine
+
+letter.Dengeir.title = Lettre du jarl Dengeir
+letter.Dengeir.body = Épervine est de nouveau calme, et le calme convient à un vieil homme.\n\nLe coursier a votre allocation de Thane. Méfiez-vous des Impériaux sur les routes, et gardez les yeux ouverts. Il se passe plus de choses dans cette châtellenie que la plupart des gens ne le voient.
+letter.Dengeir.signature = Dengeir de Stuhn, jarl d'Épervine
+
+letter.Idgrod.title = Lettre du jarl Idgrod
+letter.Idgrod.body = J'ai vu cette lettre en rêve avant de l'écrire, alors peut-être savez-vous déjà ce qu'elle dit.\n\nLa Hjaalmarche est bonne envers ceux qui sont bons envers elle. Le coursier vous apporte votre allocation de Thane. Prenez garde aux brumes sur le chemin du retour.
+letter.Idgrod.signature = Idgrod Corbeaucrone, jarl de Morthal
+
+letter.Sorli.title = Lettre du jarl Sorli
+letter.Sorli.body = Je manie mieux la scie que la plume, alors je serai brève.\n\nMorthal doit quelque chose à son Thane, et nous payons ce que nous devons. Le coursier a votre allocation. Passez à la maison longue un de ces jours. Il y a toujours quelque chose à réparer.
+letter.Sorli.signature = Sorli la Bâtisseuse, jarl de Morthal
+
+letter.Brina.title = Lettre du jarl Brina
+letter.Brina.body = L'Étendue est désormais sous la protection de l'Empire, et les amis de l'Empire sont ses amis.\n\nLe coursier vous apporte votre allocation de Thane de l'Étendue, payée à l'heure, comme tout à Aubétoile désormais.
+letter.Brina.signature = Brina Merilis, jarl d'Aubétoile
+
+letter.Skald.title = Lettre du jarl Skald
+letter.Skald.body = Il y a peu de gens dignes de confiance dans l'Étendue ces temps-ci. Vous en faites partie.\n\nPrenez votre allocation de Thane avec mes remerciements, et ouvrez l'œil pour les espions impériaux. Ils sont partout, croyez-moi.
+letter.Skald.signature = Skald l'Ancien, jarl d'Aubétoile
+
+letter.Kraldar.title = Lettre du jarl Kraldar
+letter.Kraldar.body = Fortdhiver fut jadis le siège d'un royaume. Nous sommes moins nombreux aujourd'hui, mais pas plus pauvres en gratitude.\n\nLe coursier vous apporte votre allocation de Thane de Fortdhiver, avec mes remerciements.
+letter.Kraldar.signature = Kraldar, jarl de Fortdhiver
+
+letter.Korir.title = Lettre du jarl Korir
+letter.Korir.body = Fortdhiver n'est plus ce qu'elle était, et je ne prétendrai pas que cette allocation soit grand-chose.\n\nMais c'est une pièce honnête d'une châtellenie honnête, et elle est à vous, Thane. Tenez-vous loin du Collège si vous savez ce qui est bon pour vous.
+letter.Korir.signature = Korir, jarl de Fortdhiver

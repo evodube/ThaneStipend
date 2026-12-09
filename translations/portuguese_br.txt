@@ -1,0 +1,169 @@
+# Thane Stipend - Português (Brasil) (Brazilian Portuguese)
+# Starting translation: native speakers, please correct anything that doesn't match your game's own names.
+# Skyrim has no official Brazilian Portuguese: choose it in ThaneStipend.ini (Language=portuguese_br) or in the
+# Settings page. How to translate: see english.txt.
+
+language.name = Português (Brasil)
+
+hold.Whiterun.name = Whiterun
+hold.Whiterun.title = Whiterun
+hold.Haafingar.name = Haafingar
+hold.Haafingar.title = Haafingar
+hold.Eastmarch.name = Eastmarch
+hold.Eastmarch.title = Eastmarch
+hold.Rift.name = Rift
+hold.Rift.title = Rift
+hold.Reach.name = Reach
+hold.Reach.title = Reach
+hold.Falkreath.name = Falkreath
+hold.Falkreath.title = Falkreath
+hold.Hjaalmarch.name = Hjaalmarch
+hold.Hjaalmarch.title = Hjaalmarch
+hold.Pale.name = Pale
+hold.Pale.title = Pale
+hold.Winterhold.name = Winterhold
+hold.Winterhold.title = Winterhold
+
+jarl.Balgruuf = Balgruuf, o Grande
+jarl.Vignar = Vignar Gray-Mane
+jarl.Elisif = Elisif, a Bela
+jarl.Brunwulf = Brunwulf Free-Winter
+jarl.Ulfric = Ulfric Stormcloak
+jarl.Maven = Maven Black-Briar
+jarl.Laila = Laila Law-Giver
+jarl.Igmund = Igmund
+jarl.Thongvor = Thongvor Silver-Blood
+jarl.Siddgeir = Siddgeir
+jarl.Dengeir = Dengeir de Stuhn
+jarl.Idgrod = Idgrod Ravencrone
+jarl.Sorli = Sorli, a Construtora
+jarl.Brina = Brina Merilis
+jarl.Skald = Skald, o Velho
+jarl.Kraldar = Kraldar
+jarl.Korir = Korir
+
+msg.courier.one = Seu estipêndio de {0} está a caminho com o mensageiro.
+msg.courier.two = Seus estipêndios de {0} e {1} estão a caminho com o mensageiro.
+msg.courier.many = Seus estipêndios de {0} domínios estão a caminho com o mensageiro.
+msg.direct.one = Seu estipêndio de {0}: {1} de ouro.
+msg.direct.two = Seus estipêndios de {0} e {1}: {2} de ouro.
+msg.direct.many = Seus estipêndios de {0} domínios: {1} de ouro.
+msg.fallback.gold = O mensageiro nunca encontrou você. Seu estipêndio ({0} de ouro) foi entregue diretamente.
+msg.fallback = O mensageiro nunca encontrou você. Seu estipêndio foi entregue diretamente.
+
+menu.section = Estipêndio de Thane
+menu.holds = Domínios
+menu.settings = Configurações
+
+holds.load = Carregue um jogo para ver seus domínios.
+holds.count = Thane de {0} de 9 domínios
+col.hold = Domínio
+col.jarl = Jarl
+col.thane = Thane
+col.week = Por semana
+col.paid = Pago até agora
+yes = Sim
+no = Não
+gold = {0} de ouro
+payday.total = Próximo dia de pagamento: {0}, {1}. {2} de ouro por semana no total.
+payday = Próximo dia de pagamento: {0}, {1}.
+when.hour = em menos de uma hora
+when.hours = em {0} horas
+when.tomorrow = amanhã
+when.days = em {0} dias
+holds.become = Torne-se Thane de um domínio e o jarl dele pagará um estipêndio toda semana, a partir do próximo dia de pagamento.
+holds.courier = O mensageiro está a caminho com {0} de ouro (há {1} horas).
+holds.civilwar = Quem paga o estipêndio é o jarl que governa o domínio: se a guerra civil ou o conselho de paz o substituir, você deixa de ser Thane lá até o novo jarl nomeá-lo Thane também.
+
+set.stipend = Estipêndio
+set.major = Ouro por semana: domínio maior
+set.major.hint = Whiterun, Haafingar, Eastmarch, Rift e Reach.
+set.minor = Ouro por semana: domínio menor
+set.minor.hint = Falkreath, Hjaalmarch, Pale e Winterhold.
+set.delivery = Entrega
+set.courier = Pelo mensageiro, com uma carta do jarl
+set.courier.on = O mensageiro encontra você e entrega o ouro com a carta do jarl.
+set.courier.off = Sem mensageiro e sem carta: o ouro vai direto para a sua bolsa no dia de pagamento.
+set.courierhours = O mensageiro desiste após (horas)
+set.courierhours.on = Se ele não tiver encontrado você até lá, o ouro e a carta são entregues diretamente.
+set.courierhours.off = 0: esperar por ele o tempo que for preciso.
+set.payday = Dia de pagamento
+set.paidevery = Pago a cada
+set.payday.hint = A partir das 8 da manhã.
+set.backpay = Atrasados: no máximo semanas
+set.backpay.hint = Dias de pagamento passados dormindo, esperando ou viajando são pagos de uma vez, até este número de semanas.
+set.messages = Mensagens
+set.language = Idioma
+set.language.game = Idioma do jogo ({0})
+set.language.hint = Para o menu e as mensagens. As cartas dos jarls ficam no idioma escolhido ao instalar o mod.
+set.saved = Salvo em ThaneStipend.ini ao alterar.
+
+letter.greeting = Thane,
+
+letter.Balgruuf.title = Carta do Jarl Balgruuf
+letter.Balgruuf.body = Proventus me diz que devo assinar isto. Pela primeira vez, faço com gosto.\n\nWhiterun tem muito a lhe agradecer, e um jarl que esquece suas dívidas não continua jarl por muito tempo. O mensageiro leva seu estipêndio como Thane deste domínio.\n\nGaste em algo afiado ou em algo quente. E se estiver perto de Dragonsreach, há um lugar para você à minha mesa.
+letter.Balgruuf.signature = Balgruuf, o Grande, Jarl de Whiterun
+
+letter.Vignar.title = Carta do Jarl Vignar
+letter.Vignar.body = Whiterun é de novo uma cidade nórdica, e você ajudou a mantê-la assim.\n\nOs Gray-Mane pagam suas dívidas, e este domínio também. O mensageiro está com seu estipêndio de Thane. Gaste em bom hidromel e aço melhor, e mande meus cumprimentos aos Battle-Born quando passar pela fazenda deles.
+letter.Vignar.signature = Vignar Gray-Mane, Jarl de Whiterun
+
+letter.Elisif.title = Carta da Jarl Elisif
+letter.Elisif.body = Falk insiste que um estipêndio é assunto do tesouro, não de cartas. Mesmo assim, eu quis lhe escrever algumas linhas.\n\nSolitude continua de pé graças a pessoas como você. Aceite isto, por favor, com a minha gratidão, como Thane de Haafingar. E visite o Palácio Azul quando estiver na cidade. A corte é bem menos entediante quando você está nela.
+letter.Elisif.signature = Elisif, a Bela, Jarl de Solitude
+
+letter.Brunwulf.title = Carta do Jarl Brunwulf
+letter.Brunwulf.body = O Bairro Cinzento ganhou telhados novos nesta estação, e Windhelm um coração mais tranquilo do que tinha. Parte disso é obra sua.\n\nO mensageiro leva seu estipêndio como Thane de Eastmarch, e com ele o agradecimento de cada dunmer e cada nórdico desta cidade que dorme um pouco mais tranquilo.
+letter.Brunwulf.signature = Brunwulf Free-Winter, Jarl de Windhelm
+
+letter.Ulfric.title = Carta do Jarl Ulfric
+letter.Ulfric.body = Skyrim se lembra de quem fica ao seu lado. Windhelm conta você entre eles.\n\nSeu estipêndio como Thane de Eastmarch é pouco perto do que você deu a este domínio, mas é dado de bom grado. Mantenha sua lâmina pronta. Que Talos o guie.
+letter.Ulfric.signature = Ulfric Stormcloak, Jarl de Windhelm
+
+letter.Maven.title = Carta da Jarl Maven
+letter.Maven.body = Riften cuida dos seus amigos, e você tem sido um amigo útil.\n\nConsidere este estipêndio um sinal da minha estima pelo Thane do Rift. Gaste no Rift, onde pode fazer algum bem. Eu vou saber se não gastar.
+letter.Maven.signature = Maven Black-Briar, Jarl de Riften
+
+letter.Laila.title = Carta da Jarl Laila
+letter.Laila.body = Eu quis escrever isto pessoalmente em vez de deixar para Anuriel.\n\nRiften está melhor por ter você como Thane, e o mensageiro leva o estipêndio que é seu por direito. Da próxima vez que estiver na cidade, venha me contar com sinceridade como vai o Rift. Poucos fazem isso.
+letter.Laila.signature = Laila Law-Giver, Jarl de Riften
+
+letter.Igmund.title = Carta do Jarl Igmund
+letter.Igmund.body = O Reach tem memória longa para as ofensas. Eu gostaria que tivesse também para a bondade.\n\nO mensageiro leva seu estipêndio como Thane do Reach, pago em boa prata de Markarth. Cuidado nas estradas. Os Forsworn não se importam de quem você é Thane.
+letter.Igmund.signature = Igmund, Jarl de Markarth
+
+letter.Thongvor.title = Carta do Jarl Thongvor
+letter.Thongvor.body = Os Silver-Blood construíram esta cidade, e pretendo mantê-la de pé. Você fez a sua parte.\n\nSeu estipêndio como Thane do Reach segue com o mensageiro. Gaste em Markarth. A maioria das lojas é nossa, de qualquer forma.
+letter.Thongvor.signature = Thongvor Silver-Blood, Jarl de Markarth
+
+letter.Siddgeir.title = Carta do Jarl Siddgeir
+letter.Siddgeir.body = Nenya me diz que o domínio lhe deve um estipêndio como Thane de Falkreath, então aqui está.\n\nTente não gastar tudo numa noite no Dead Man's Drink. Se bem que eu gastaria.
+letter.Siddgeir.signature = Siddgeir, Jarl de Falkreath
+
+letter.Dengeir.title = Carta do Jarl Dengeir
+letter.Dengeir.body = Falkreath está tranquila de novo, e tranquilidade combina com um velho.\n\nO mensageiro está com seu estipêndio de Thane. Cuidado com os imperiais nas estradas, e fique de olhos abertos. Acontece mais coisa neste domínio do que a maioria vê.
+letter.Dengeir.signature = Dengeir de Stuhn, Jarl de Falkreath
+
+letter.Idgrod.title = Carta da Jarl Idgrod
+letter.Idgrod.body = Eu vi esta carta num sonho antes de escrevê-la, então talvez você já saiba o que ela diz.\n\nHjaalmarch é gentil com quem é gentil com ela. O mensageiro leva seu estipêndio de Thane. Cuidado com a névoa no caminho de volta.
+letter.Idgrod.signature = Idgrod Ravencrone, Jarl de Morthal
+
+letter.Sorli.title = Carta da Jarl Sorli
+letter.Sorli.body = Sou melhor com o serrote do que com a pena, então vou ser breve.\n\nMorthal deve ao seu Thane, e nós pagamos o que devemos. O mensageiro está com seu estipêndio. Passe na casa comunal qualquer dia. Sempre tem algo para consertar.
+letter.Sorli.signature = Sorli, a Construtora, Jarl de Morthal
+
+letter.Brina.title = Carta da Jarl Brina
+letter.Brina.body = O Pale agora está sob a proteção do Império, e os amigos do Império são amigos dele.\n\nO mensageiro leva seu estipêndio como Thane do Pale, pago em dia, como tudo em Dawnstar agora.
+letter.Brina.signature = Brina Merilis, Jarl de Dawnstar
+
+letter.Skald.title = Carta do Jarl Skald
+letter.Skald.body = Há poucos no Pale em quem se pode confiar hoje em dia. Você é um deles.\n\nAceite seu estipêndio de Thane com meus agradecimentos, e fique de olho nos espiões imperiais. Eles estão por toda parte, escute o que eu digo.
+letter.Skald.signature = Skald, o Velho, Jarl de Dawnstar
+
+letter.Kraldar.title = Carta do Jarl Kraldar
+letter.Kraldar.body = Winterhold já foi a sede de um reino. Hoje somos menos, mas não mais pobres em gratidão.\n\nO mensageiro leva seu estipêndio como Thane de Winterhold, com meus agradecimentos.
+letter.Kraldar.signature = Kraldar, Jarl de Winterhold
+
+letter.Korir.title = Carta do Jarl Korir
+letter.Korir.body = Winterhold não é mais o que era, e não vou fingir que este estipêndio é grande coisa.\n\nMas é moeda honesta de um domínio honesto, e é sua, Thane. Fique longe do Colégio, se sabe o que é bom para você.
+letter.Korir.signature = Korir, Jarl de Winterhold

@@ -1,0 +1,168 @@
+# Thane Stipend - Deutsch (German)
+# Starting translation: native speakers, please correct anything that doesn't match your game's own names.
+# How to translate: see english.txt.
+
+language.name = Deutsch
+
+hold.Whiterun.name = Weißlauf
+hold.Whiterun.title = Weißlauf
+hold.Haafingar.name = Haafingar
+hold.Haafingar.title = Haafingar
+hold.Eastmarch.name = Ostmarsch
+hold.Eastmarch.title = Ostmarsch
+hold.Rift.name = dem Rift
+hold.Rift.title = Rift
+hold.Reach.name = dem Reach
+hold.Reach.title = Reach
+hold.Falkreath.name = Falkenring
+hold.Falkreath.title = Falkenring
+hold.Hjaalmarch.name = Hjaalmarsch
+hold.Hjaalmarch.title = Hjaalmarsch
+hold.Pale.name = der Pale
+hold.Pale.title = Pale
+hold.Winterhold.name = Winterfeste
+hold.Winterhold.title = Winterfeste
+
+jarl.Balgruuf = Balgruuf der Ältere
+jarl.Vignar = Vignar Graumähne
+jarl.Elisif = Elisif die Schöne
+jarl.Brunwulf = Brunwulf Winterfrei
+jarl.Ulfric = Ulfric Sturmmantel
+jarl.Maven = Maven Schwarzdorn
+jarl.Laila = Laila Rechtsgeberin
+jarl.Igmund = Igmund
+jarl.Thongvor = Thongvor Silberblut
+jarl.Siddgeir = Siddgeir
+jarl.Dengeir = Dengeir von Stuhn
+jarl.Idgrod = Idgrod Rabenalt
+jarl.Sorli = Sorli die Baumeisterin
+jarl.Brina = Brina Merilis
+jarl.Skald = Skald der Ältere
+jarl.Kraldar = Kraldar
+jarl.Korir = Korir
+
+msg.courier.one = Euer Sold aus {0} ist per Kurier unterwegs.
+msg.courier.two = Euer Sold aus {0} und {1} ist per Kurier unterwegs.
+msg.courier.many = Euer Sold aus {0} Fürstentümern ist per Kurier unterwegs.
+msg.direct.one = Euer Sold aus {0}: {1} Gold.
+msg.direct.two = Euer Sold aus {0} und {1}: {2} Gold.
+msg.direct.many = Euer Sold aus {0} Fürstentümern: {1} Gold.
+msg.fallback.gold = Der Kurier hat Euch nicht gefunden. Euer Sold ({0} Gold) wurde Euch direkt ausgehändigt.
+msg.fallback = Der Kurier hat Euch nicht gefunden. Euer Sold wurde Euch direkt ausgehändigt.
+
+menu.section = Thane-Sold
+menu.holds = Fürstentümer
+menu.settings = Einstellungen
+
+holds.load = Ladet einen Spielstand, um Eure Fürstentümer zu sehen.
+holds.count = Thane in {0} von 9 Fürstentümern
+col.hold = Fürstentum
+col.jarl = Jarl
+col.thane = Thane
+col.week = Pro Woche
+col.paid = Bisher gezahlt
+yes = Ja
+no = Nein
+gold = {0} Gold
+payday.total = Nächster Zahltag: {0}, {1}. Insgesamt {2} Gold pro Woche.
+payday = Nächster Zahltag: {0}, {1}.
+when.hour = innerhalb der Stunde
+when.hours = in {0} Stunden
+when.tomorrow = morgen
+when.days = in {0} Tagen
+holds.become = Werdet Thane eines Fürstentums, und sein Jarl zahlt Euch jede Woche einen Sold, ab dem nächsten Zahltag.
+holds.courier = Der Kurier ist mit {0} Gold zu Euch unterwegs (seit {1} Stunden).
+holds.civilwar = Der Jarl, der das Fürstentum regiert, zahlt den Sold: Wird er im Bürgerkrieg oder beim Friedensrat ersetzt, seid Ihr dort kein Thane mehr, bis der neue Jarl Euch ebenfalls zum Thane ernennt.
+
+set.stipend = Sold
+set.major = Gold pro Woche: großes Fürstentum
+set.major.hint = Weißlauf, Haafingar, Ostmarsch, Rift und Reach.
+set.minor = Gold pro Woche: kleines Fürstentum
+set.minor.hint = Falkenring, Hjaalmarsch, Pale und Winterfeste.
+set.delivery = Zustellung
+set.courier = Per Kurier, mit einem Brief des Jarls
+set.courier.on = Der Kurier findet Euch und übergibt das Gold mit dem Brief des Jarls.
+set.courier.off = Kein Kurier und kein Brief: Das Gold landet am Zahltag direkt in Eurem Geldbeutel.
+set.courierhours = Kurier gibt auf nach (Stunden)
+set.courierhours.on = Hat er Euch bis dahin nicht erreicht, werden Euch Gold und Brief direkt ausgehändigt.
+set.courierhours.off = 0: so lange auf ihn warten, wie es dauert.
+set.payday = Zahltag
+set.paidevery = Gezahlt jeden
+set.payday.hint = Ab 8 Uhr morgens.
+set.backpay = Nachzahlung: höchstens Wochen
+set.backpay.hint = Verschlafene, verwartete oder verreiste Zahltage werden auf einmal nachgezahlt, bis zu so vielen Wochen.
+set.messages = Meldungen
+set.language = Sprache
+set.language.game = Sprache des Spiels ({0})
+set.language.hint = Für das Menü und die Meldungen. Die Briefe der Jarls sind in der Sprache, die bei der Installation gewählt wurde.
+set.saved = Wird beim Ändern in ThaneStipend.ini gespeichert.
+
+letter.greeting = Thane,
+
+letter.Balgruuf.title = Brief von Jarl Balgruuf
+letter.Balgruuf.body = Proventus sagt, ich soll das hier unterschreiben. Ausnahmsweise tue ich es gern.\n\nWeißlauf hat Euch einiges zu verdanken, und ein Jarl, der seine Schulden vergisst, bleibt nicht lange Jarl. Der Kurier bringt Euch Euren Sold als Thane dieses Fürstentums.\n\nGebt ihn für etwas Scharfes oder etwas Warmes aus. Und seid Ihr in der Nähe der Drachenfeste, ist an meiner Tafel ein Platz für Euch.
+letter.Balgruuf.signature = Balgruuf der Ältere, Jarl von Weißlauf
+
+letter.Vignar.title = Brief von Jarl Vignar
+letter.Vignar.body = Weißlauf ist wieder eine Stadt der Nord, und Ihr habt geholfen, dass es so bleibt.\n\nDie Graumähnen zahlen ihre Schulden, und dieses Fürstentum auch. Der Kurier hat Euren Sold als Thane. Gebt ihn für guten Met und besseren Stahl aus, und grüßt die Kampfgeborenen von mir, wenn Ihr an ihrem Hof vorbeikommt.
+letter.Vignar.signature = Vignar Graumähne, Jarl von Weißlauf
+
+letter.Elisif.title = Brief von Jarl Elisif
+letter.Elisif.body = Falk besteht darauf, dass ein Sold Sache der Schatzkammer ist und nicht von Briefen. Ich wollte Euch trotzdem ein paar Zeilen schreiben.\n\nEinsamkeit steht, weil es Menschen wie Euch gibt. Nehmt dies bitte mit meinem Dank an, als Thane von Haafingar. Und besucht den Blauen Palast, wenn Ihr in der Stadt seid. Der Hof ist viel weniger langweilig, wenn Ihr dort seid.
+letter.Elisif.signature = Elisif die Schöne, Jarl von Einsamkeit
+
+letter.Brunwulf.title = Brief von Jarl Brunwulf
+letter.Brunwulf.body = Das Graue Viertel hat in diesem Jahr neue Dächer, und Windhelm ein ruhigeres Herz als zuvor. Einiges davon ist Euer Verdienst.\n\nDer Kurier bringt Euren Sold als Thane von Ostmarsch, und mit ihm den Dank jedes Dunmers und jedes Nords in dieser Stadt, der ein wenig ruhiger schläft.
+letter.Brunwulf.signature = Brunwulf Winterfrei, Jarl von Windhelm
+
+letter.Ulfric.title = Brief von Jarl Ulfric
+letter.Ulfric.body = Himmelsrand vergisst jene nicht, die zu ihm stehen. Windhelm zählt Euch zu ihnen.\n\nEuer Sold als Thane von Ostmarsch ist gering neben dem, was Ihr diesem Fürstentum gegeben habt, doch er wird gern gegeben. Haltet Eure Klinge bereit. Möge Talos Euch leiten.
+letter.Ulfric.signature = Ulfric Sturmmantel, Jarl von Windhelm
+
+letter.Maven.title = Brief von Jarl Maven
+letter.Maven.body = Rifton kümmert sich um seine Freunde, und Ihr wart ein nützlicher.\n\nBetrachtet diesen Sold als Zeichen meiner Wertschätzung für den Thane des Rifts. Gebt ihn im Rift aus, wo er etwas Gutes tun kann. Ich werde es erfahren, wenn nicht.
+letter.Maven.signature = Maven Schwarzdorn, Jarl von Rifton
+
+letter.Laila.title = Brief von Jarl Laila
+letter.Laila.body = Ich wollte dies selbst schreiben, statt es Anuriel zu überlassen.\n\nRifton ist besser dran, Euch als Thane zu haben, und der Kurier bringt den Sold, der Euch von Rechts wegen zusteht. Wenn Ihr das nächste Mal in der Stadt seid, kommt und sagt mir ehrlich, wie es um das Rift steht. Das tun nur wenige.
+letter.Laila.signature = Laila Rechtsgeberin, Jarl von Rifton
+
+letter.Igmund.title = Brief von Jarl Igmund
+letter.Igmund.body = Das Reach vergisst kein Unrecht. Ich wünschte, es würde auch Güte nicht vergessen.\n\nDer Kurier bringt Euren Sold als Thane des Reach, gezahlt in gutem Silber aus Markarth. Achtet auf die Straßen. Den Abgeschworenen ist es gleich, wessen Thane Ihr seid.
+letter.Igmund.signature = Igmund, Jarl von Markarth
+
+letter.Thongvor.title = Brief von Jarl Thongvor
+letter.Thongvor.body = Die Silberbluts haben diese Stadt gebaut, und ich will, dass sie stehen bleibt. Ihr habt Euren Teil getan.\n\nEuer Sold als Thane des Reach reist mit dem Kurier. Gebt ihn in Markarth aus. Die meisten Läden gehören ohnehin uns.
+letter.Thongvor.signature = Thongvor Silberblut, Jarl von Markarth
+
+letter.Siddgeir.title = Brief von Jarl Siddgeir
+letter.Siddgeir.body = Nenya sagt mir, das Fürstentum schulde Euch einen Sold als Thane von Falkenring. Hier ist er.\n\nVersucht, nicht alles an einem Abend im Totmannstrunk auszugeben. Andererseits würde ich es tun.
+letter.Siddgeir.signature = Siddgeir, Jarl von Falkenring
+
+letter.Dengeir.title = Brief von Jarl Dengeir
+letter.Dengeir.body = In Falkenring ist es wieder ruhig, und Ruhe steht einem alten Mann gut.\n\nDer Kurier hat Euren Sold als Thane. Hütet Euch vor den Kaiserlichen auf den Straßen, und haltet die Augen offen. In diesem Fürstentum geht mehr vor sich, als die meisten sehen.
+letter.Dengeir.signature = Dengeir von Stuhn, Jarl von Falkenring
+
+letter.Idgrod.title = Brief von Jarl Idgrod
+letter.Idgrod.body = Ich habe diesen Brief im Traum gesehen, bevor ich ihn schrieb. Vielleicht wisst Ihr also schon, was darin steht.\n\nHjaalmarsch ist gut zu denen, die gut zu ihm sind. Der Kurier bringt Euren Sold als Thane. Gebt auf dem Heimweg acht auf die Nebel.
+letter.Idgrod.signature = Idgrod Rabenalt, Jarl von Morthal
+
+letter.Sorli.title = Brief von Jarl Sorli
+letter.Sorli.body = Mit der Säge kann ich besser umgehen als mit der Feder, also mache ich es kurz.\n\nMorthal schuldet seinem Thane etwas, und wir zahlen, was wir schulden. Der Kurier hat Euren Sold. Kommt einmal im Langhaus vorbei. Irgendetwas muss immer ausgebessert werden.
+letter.Sorli.signature = Sorli die Baumeisterin, Jarl von Morthal
+
+letter.Brina.title = Brief von Jarl Brina
+letter.Brina.body = Das Pale steht nun unter dem Schutz des Kaiserreichs, und die Freunde des Kaiserreichs sind seine Freunde.\n\nDer Kurier bringt Euren Sold als Thane des Pale, pünktlich gezahlt, wie jetzt alles in Dämmerstern.
+letter.Brina.signature = Brina Merilis, Jarl von Dämmerstern
+
+letter.Skald.title = Brief von Jarl Skald
+letter.Skald.body = Im Pale gibt es heutzutage nur wenige, denen man trauen kann. Ihr seid einer davon.\n\nNehmt Euren Sold als Thane mit meinem Dank, und haltet scharf Ausschau nach kaiserlichen Spionen. Sie sind überall, merkt Euch meine Worte.
+letter.Skald.signature = Skald der Ältere, Jarl von Dämmerstern
+
+letter.Kraldar.title = Brief von Jarl Kraldar
+letter.Kraldar.body = Winterfeste war einst der Sitz eines Königreichs. Wir sind heute weniger, aber nicht ärmer an Dankbarkeit.\n\nDer Kurier bringt Euren Sold als Thane von Winterfeste, mit meinem Dank.
+letter.Kraldar.signature = Kraldar, Jarl von Winterfeste
+
+letter.Korir.title = Brief von Jarl Korir
+letter.Korir.body = Winterfeste ist nicht mehr, was es war, und ich werde nicht so tun, als wäre dieser Sold viel.\n\nAber es ist ehrliche Münze aus einem ehrlichen Fürstentum, und sie gehört Euch, Thane. Haltet Euch von der Akademie fern, wenn Ihr wisst, was gut für Euch ist.
+letter.Korir.signature = Korir, Jarl von Winterfeste

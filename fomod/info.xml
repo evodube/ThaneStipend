@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fomod>
+	<Name>Thane Stipend</Name>
+	<Author>evodube</Author>
+	<Version>@VERSION@</Version>
+	<Website>https://github.com/evodube/ThaneStipend</Website>
+	<Description>Every hold where you're Thane sends a weekly stipend by courier, with a letter from the Jarl who rules it.</Description>
+	<Groups>
+		<element>Immersion</element>
+	</Groups>
+</fomod>

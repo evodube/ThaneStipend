@@ -1,0 +1,168 @@
+# Thane Stipend - Italiano (Italian)
+# Starting translation: native speakers, please correct anything that doesn't match your game's own names.
+# How to translate: see english.txt.
+
+language.name = Italiano
+
+hold.Whiterun.name = Whiterun
+hold.Whiterun.title = Whiterun
+hold.Haafingar.name = Haafingar
+hold.Haafingar.title = Haafingar
+hold.Eastmarch.name = Eastmarch
+hold.Eastmarch.title = Eastmarch
+hold.Rift.name = Rift
+hold.Rift.title = Rift
+hold.Reach.name = Reach
+hold.Reach.title = Reach
+hold.Falkreath.name = Falkreath
+hold.Falkreath.title = Falkreath
+hold.Hjaalmarch.name = Hjaalmarch
+hold.Hjaalmarch.title = Hjaalmarch
+hold.Pale.name = Pale
+hold.Pale.title = Pale
+hold.Winterhold.name = Winterhold
+hold.Winterhold.title = Winterhold
+
+jarl.Balgruuf = Balgruuf il Grande
+jarl.Vignar = Vignar Criniera Grigia
+jarl.Elisif = Elisif la Bella
+jarl.Brunwulf = Brunwulf Inverno Libero
+jarl.Ulfric = Ulfric Manto della Tempesta
+jarl.Maven = Maven Rovo Nero
+jarl.Laila = Laila Legislatrice
+jarl.Igmund = Igmund
+jarl.Thongvor = Thongvor Sangue d'Argento
+jarl.Siddgeir = Siddgeir
+jarl.Dengeir = Dengeir di Stuhn
+jarl.Idgrod = Idgrod Corvo Antico
+jarl.Sorli = Sorli la Costruttrice
+jarl.Brina = Brina Merilis
+jarl.Skald = Skald il Vecchio
+jarl.Kraldar = Kraldar
+jarl.Korir = Korir
+
+msg.courier.one = Il tuo vitalizio da {0} è in arrivo tramite corriere.
+msg.courier.two = I tuoi vitalizi da {0} e {1} sono in arrivo tramite corriere.
+msg.courier.many = I tuoi vitalizi da {0} feudi sono in arrivo tramite corriere.
+msg.direct.one = Il tuo vitalizio da {0}: {1} monete d'oro.
+msg.direct.two = I tuoi vitalizi da {0} e {1}: {2} monete d'oro.
+msg.direct.many = I tuoi vitalizi da {0} feudi: {1} monete d'oro.
+msg.fallback.gold = Il corriere non ti ha mai trovato. Il tuo vitalizio ({0} monete d'oro) ti è stato consegnato direttamente.
+msg.fallback = Il corriere non ti ha mai trovato. Il tuo vitalizio ti è stato consegnato direttamente.
+
+menu.section = Vitalizio da Thane
+menu.holds = Feudi
+menu.settings = Impostazioni
+
+holds.load = Carica una partita per vedere i tuoi feudi.
+holds.count = Thane di {0} feudi su 9
+col.hold = Feudo
+col.jarl = Jarl
+col.thane = Thane
+col.week = A settimana
+col.paid = Pagato finora
+yes = Sì
+no = No
+gold = {0} monete d'oro
+payday.total = Prossimo giorno di paga: {0}, {1}. {2} monete d'oro a settimana in tutto.
+payday = Prossimo giorno di paga: {0}, {1}.
+when.hour = entro un'ora
+when.hours = tra {0} ore
+when.tomorrow = domani
+when.days = tra {0} giorni
+holds.become = Diventa Thane di un feudo e il suo jarl ti pagherà un vitalizio ogni settimana, dal giorno di paga successivo.
+holds.courier = Il corriere è in viaggio con {0} monete d'oro (da {1} ore).
+holds.civilwar = Il vitalizio lo paga lo jarl che governa il feudo: se la guerra civile o il consiglio di pace lo sostituiscono, lì non sei più Thane finché il nuovo jarl non ti nomina Thane a sua volta.
+
+set.stipend = Vitalizio
+set.major = Oro a settimana: feudo maggiore
+set.major.hint = Whiterun, Haafingar, Eastmarch, Rift e Reach.
+set.minor = Oro a settimana: feudo minore
+set.minor.hint = Falkreath, Hjaalmarch, Pale e Winterhold.
+set.delivery = Consegna
+set.courier = Tramite corriere, con una lettera dello jarl
+set.courier.on = Il corriere ti trova e ti consegna l'oro con la lettera dello jarl.
+set.courier.off = Niente corriere e niente lettera: l'oro finisce direttamente nella tua borsa il giorno di paga.
+set.courierhours = Il corriere rinuncia dopo (ore)
+set.courierhours.on = Se non ti ha raggiunto entro allora, l'oro e la lettera ti vengono consegnati direttamente.
+set.courierhours.off = 0: aspettarlo per tutto il tempo necessario.
+set.payday = Giorno di paga
+set.paidevery = Pagato ogni
+set.payday.hint = Dalle 8 del mattino.
+set.backpay = Arretrati: settimane al massimo
+set.backpay.hint = I giorni di paga passati dormendo, aspettando o viaggiando vengono pagati tutti insieme, fino a questo numero di settimane.
+set.messages = Messaggi
+set.language = Lingua
+set.language.game = Lingua del gioco ({0})
+set.language.hint = Per il menu e i messaggi. Le lettere degli jarl sono nella lingua scelta durante l'installazione.
+set.saved = Salvato in ThaneStipend.ini a ogni modifica.
+
+letter.greeting = Thane,
+
+letter.Balgruuf.title = Lettera dello jarl Balgruuf
+letter.Balgruuf.body = Proventus dice che devo firmare questa. Per una volta, lo faccio volentieri.\n\nWhiterun ha molto di cui ringraziarti, e uno jarl che dimentica i suoi debiti non resta jarl a lungo. Il corriere porta il tuo vitalizio da Thane di questo feudo.\n\nSpendilo in qualcosa di affilato o di caldo. E se passi vicino a Dragonsreach, alla mia tavola c'è un posto per te.
+letter.Balgruuf.signature = Balgruuf il Grande, jarl di Whiterun
+
+letter.Vignar.title = Lettera dello jarl Vignar
+letter.Vignar.body = Whiterun è di nuovo una città nord, e tu hai aiutato a mantenerla tale.\n\nI Criniera Grigia pagano i loro debiti, e così questo feudo. Il corriere ha il tuo vitalizio da Thane. Spendilo in buon idromele e acciaio migliore, e porta i miei saluti ai Battle-Born quando passi dalla loro fattoria.
+letter.Vignar.signature = Vignar Criniera Grigia, jarl di Whiterun
+
+letter.Elisif.title = Lettera dello jarl Elisif
+letter.Elisif.body = Falk insiste che un vitalizio è affare del tesoro e non delle lettere. Volevo comunque che avessi due righe da parte mia.\n\nSolitude è in piedi grazie a persone come te. Accetta questo, ti prego, con la mia gratitudine, come Thane di Haafingar. E vieni a trovarci al Palazzo Blu quando sei in città. La corte è molto meno noiosa quando ci sei tu.
+letter.Elisif.signature = Elisif la Bella, jarl di Solitude
+
+letter.Brunwulf.title = Lettera dello jarl Brunwulf
+letter.Brunwulf.body = Il Quartiere Grigio ha tetti nuovi questa stagione, e Windhelm un cuore più tranquillo di prima. In parte è merito tuo.\n\nIl corriere porta il tuo vitalizio da Thane di Eastmarch, e con esso il grazie di ogni Dunmer e di ogni Nord di questa città che dorme un po' più sereno.
+letter.Brunwulf.signature = Brunwulf Inverno Libero, jarl di Windhelm
+
+letter.Ulfric.title = Lettera dello jarl Ulfric
+letter.Ulfric.body = Skyrim ricorda chi le resta accanto. Windhelm ti conta tra loro.\n\nIl tuo vitalizio da Thane di Eastmarch è poca cosa rispetto a ciò che hai dato a questo feudo, ma è dato volentieri. Tieni pronta la spada. Che Talos ti guidi.
+letter.Ulfric.signature = Ulfric Manto della Tempesta, jarl di Windhelm
+
+letter.Maven.title = Lettera dello jarl Maven
+letter.Maven.body = Riften si prende cura dei suoi amici, e tu sei stato un amico utile.\n\nConsidera questo vitalizio un segno della mia stima per il Thane del Rift. Spendilo nel Rift, dove può fare del bene. Lo saprò, se non lo fai.
+letter.Maven.signature = Maven Rovo Nero, jarl di Riften
+
+letter.Laila.title = Lettera dello jarl Laila
+letter.Laila.body = Volevo scriverla io stessa invece di lasciarlo fare ad Anuriel.\n\nRiften sta meglio da quando sei il suo Thane, e il corriere porta il vitalizio che ti spetta di diritto. La prossima volta che sei in città, vieni a dirmi sinceramente come se la passa il Rift. Pochi lo fanno.
+letter.Laila.signature = Laila Legislatrice, jarl di Riften
+
+letter.Igmund.title = Lettera dello jarl Igmund
+letter.Igmund.body = Il Reach ha una lunga memoria per i torti. Vorrei che ne avesse una anche per la gentilezza.\n\nIl corriere porta il tuo vitalizio da Thane del Reach, pagato in buon argento di Markarth. Attento alle strade. Ai Rinnegati non importa di chi tu sia Thane.
+letter.Igmund.signature = Igmund, jarl di Markarth
+
+letter.Thongvor.title = Lettera dello jarl Thongvor
+letter.Thongvor.body = I Sangue d'Argento hanno costruito questa città, e intendo tenerla in piedi. Tu hai fatto la tua parte.\n\nIl tuo vitalizio da Thane del Reach viaggia con il corriere. Spendilo a Markarth. La maggior parte dei negozi è nostra, comunque.
+letter.Thongvor.signature = Thongvor Sangue d'Argento, jarl di Markarth
+
+letter.Siddgeir.title = Lettera dello jarl Siddgeir
+letter.Siddgeir.body = Nenya mi dice che il feudo ti deve un vitalizio da Thane di Falkreath, quindi eccolo.\n\nCerca di non spenderlo tutto in una sera al Dead Man's Drink. Anche se io lo farei.
+letter.Siddgeir.signature = Siddgeir, jarl di Falkreath
+
+letter.Dengeir.title = Lettera dello jarl Dengeir
+letter.Dengeir.body = Falkreath è di nuovo tranquilla, e la tranquillità si addice a un vecchio.\n\nIl corriere ha il tuo vitalizio da Thane. Attento agli Imperiali sulle strade, e tieni gli occhi aperti. In questo feudo succede più di quanto la gente veda.
+letter.Dengeir.signature = Dengeir di Stuhn, jarl di Falkreath
+
+letter.Idgrod.title = Lettera dello jarl Idgrod
+letter.Idgrod.body = Ho visto questa lettera in sogno prima di scriverla, quindi forse sai già cosa dice.\n\nHjaalmarch è gentile con chi è gentile con lei. Il corriere porta il tuo vitalizio da Thane. Attento alle nebbie sulla strada di casa.
+letter.Idgrod.signature = Idgrod Corvo Antico, jarl di Morthal
+
+letter.Sorli.title = Lettera dello jarl Sorli
+letter.Sorli.body = Sono più brava con la sega che con la penna, quindi sarò breve.\n\nMorthal deve qualcosa al suo Thane, e noi paghiamo ciò che dobbiamo. Il corriere ha il tuo vitalizio. Passa alla casa lunga qualche volta. C'è sempre qualcosa da aggiustare.
+letter.Sorli.signature = Sorli la Costruttrice, jarl di Morthal
+
+letter.Brina.title = Lettera dello jarl Brina
+letter.Brina.body = Il Pale ora è sotto la protezione dell'Impero, e gli amici dell'Impero sono suoi amici.\n\nIl corriere porta il tuo vitalizio da Thane del Pale, pagato puntualmente, come ormai tutto a Dawnstar.
+letter.Brina.signature = Brina Merilis, jarl di Dawnstar
+
+letter.Skald.title = Lettera dello jarl Skald
+letter.Skald.body = Di questi tempi nel Pale ci sono pochi di cui fidarsi. Tu sei uno di loro.\n\nPrendi il tuo vitalizio da Thane con i miei ringraziamenti, e tieni gli occhi aperti per le spie imperiali. Sono ovunque, ricordatelo.
+letter.Skald.signature = Skald il Vecchio, jarl di Dawnstar
+
+letter.Kraldar.title = Lettera dello jarl Kraldar
+letter.Kraldar.body = Winterhold un tempo era la sede di un regno. Ora siamo di meno, ma non più poveri di gratitudine.\n\nIl corriere porta il tuo vitalizio da Thane di Winterhold, con i miei ringraziamenti.
+letter.Kraldar.signature = Kraldar, jarl di Winterhold
+
+letter.Korir.title = Lettera dello jarl Korir
+letter.Korir.body = Winterhold non è più quella di una volta, e non fingerò che questo vitalizio sia granché.\n\nMa è moneta onesta di un feudo onesto, ed è tua, Thane. Stai lontano dal Collegio, se sai cosa è bene per te.
+letter.Korir.signature = Korir, jarl di Winterhold
