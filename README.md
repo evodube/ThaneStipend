@@ -14,7 +14,7 @@ Works with SE 1.5.97, AE 1.6.x and 1.7.x (Steam and GOG) from one DLL. Changes n
 - **The civil war and the peace council**: the game keeps a separate Thane title for each side's Jarl. When a hold changes hands, you're no longer Thane there (as with the guards' pardon) and its stipend stops until the new Jarl names you Thane too.
 - A corner message says when stipends are on their way ("Your stipend from Whiterun is on its way by courier."), and can be switched off.
 - **SKSE Menu Framework** > Thane Stipend:
-  - **Holds**: every hold with its Jarl, whether you're its Thane, its weekly stipend and what it has paid you so far; the next payday; and a button to send a week's stipend now (for testing).
+  - **Holds**: every hold with its Jarl, whether you're its Thane, its weekly stipend and what it has paid you so far, and the next payday. **Testing**: per hold, **Make me Thane** (sets only the game's Thane flag for the ruling Jarl: no housecarl, weapon or quest; **Take back** undoes it) and **Send a week** (that hold's stipend now), plus the same for every hold at once.
   - **Settings**: gold a week for major and minor holds, courier or straight to you, the payday, the most weeks of back pay, the message.
 
 ## How it tells where you're Thane

@@ -95,11 +95,61 @@ namespace Menu
 				 "no longer Thane there until the new Jarl names you Thane too.");
 
 			UI::SeparatorText("Testing");
-			if (UI::Button("Send a week's stipend now")) {
-				Stipend::PayNow();
+			Hint("Make yourself Thane of a hold to try its stipend: only the game's Thane flag is set (no housecarl, weapon or "
+				 "quest), and Take back undoes it. Send a week pays that hold's weekly stipend now, the way set in Settings.");
+			if (UI::BeginTable("test", 3, UI::ImGuiTableFlags_RowBg | UI::ImGuiTableFlags_SizingStretchProp)) {
+				UI::TableSetupColumn("Hold");
+				UI::TableSetupColumn("Pays");
+				UI::TableSetupColumn("");
+				UI::TableHeadersRow();
+				for (std::size_t i = 0; i < st.rows.size(); ++i) {
+					const auto& r = st.rows[i];
+					const int   hold = static_cast<int>(i);
+					UI::PushID(hold);
+					UI::TableNextRow();
+					UI::TableNextColumn();
+					UI::Text("%s%s", r.title, r.testThane ? "  (test)" : "");
+					UI::TableNextColumn();
+					UI::Text("%d gold", r.weekly);
+					UI::TableNextColumn();
+					if (r.testThane) {
+						if (UI::Button("Take back")) {
+							Stipend::TestThane(hold, false);
+						}
+					} else if (!r.thane) {
+						if (UI::Button("Make me Thane")) {
+							Stipend::TestThane(hold, true);
+						}
+					}
+					if (r.thane) {
+						UI::SameLine();
+						if (UI::Button("Send a week")) {
+							Stipend::PayNow(hold);
+						}
+					}
+					UI::PopID();
+				}
+				UI::EndTable();
 			}
-			Hint(Config::Get().byCourier ? "A week's stipend from every hold where you're Thane, by courier, on top of the usual paydays."
-			                             : "A week's stipend from every hold where you're Thane, straight to you, on top of the usual paydays.");
+			bool anyTest = false;
+			for (const auto& r : st.rows) {
+				anyTest |= r.testThane;
+			}
+			if (UI::Button("Make me Thane of every hold")) {
+				Stipend::TestThane(-1, true);
+			}
+			if (anyTest) {
+				UI::SameLine();
+				if (UI::Button("Take back every test title")) {
+					Stipend::TestThane(-1, false);
+				}
+			}
+			if (thanes) {
+				UI::SameLine();
+				if (UI::Button("Send a week from every hold")) {
+					Stipend::PayNow();
+				}
+			}
 		}
 
 		void __stdcall SettingsPage()

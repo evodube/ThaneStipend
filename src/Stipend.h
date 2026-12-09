@@ -26,6 +26,7 @@ namespace Stipend
 		bool        thane = false;
 		int         weekly = 0;  // gold a week
 		int         paid = 0;    // gold sent so far in this playthrough
+		bool        testThane = false;  // made its Thane by the menu's test button
 	};
 	struct Status
 	{
@@ -36,6 +37,10 @@ namespace Stipend
 	Status Snapshot();  // (any thread)
 
 	// From the menu (any thread): done on the game's thread
-	void PayNow();            // a week's stipend from every hold where you're Thane, now, the chosen way (paydays unchanged)
+	void PayNow(int a_hold = -1);  // a week's stipend now, the chosen way, from one hold (index in EspIds::kHolds) or every
+	                               // hold (-1) where you're Thane (paydays unchanged)
+	// Testing: makes you Thane of a hold (-1: every hold) by setting the game's own thane flag for its ruling Jarl, or
+	// (a_on false) takes back the titles the test gave. Only the flag: no housecarl, weapon or quest. Kept in the co-save.
+	void TestThane(int a_hold, bool a_on);
 	void PaydayChanged();     // the payday setting changed: the next payday moves to that day
 }

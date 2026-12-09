@@ -10,6 +10,7 @@ namespace Stipend
 	{
 		constexpr std::uint32_t kCosaveId = 'THST';
 		constexpr std::uint32_t kRecStipend = 'STIP';
+		constexpr std::uint32_t kRecTest = 'TEST';  // the thane flags the menu's test buttons set
 		constexpr std::uint32_t kCosaveVersion = 1;
 		constexpr auto          kTickEvery = 2s;  // real time between checks
 
@@ -34,6 +35,7 @@ namespace Stipend
 		float                               g_nextPay = -1.0f;  // game days; -1: not worked out yet
 		float                               g_daysNow = 0.0f;
 		std::atomic<bool>                   g_inGame{ false };
+		std::uint32_t                       g_testMask = 0;  // thane flags set by the test buttons: bit hold * 2 + side
 
 		// the forms
 		RE::TESQuest*                                      g_favor = nullptr;    // FavorJarlsMakeFriends
@@ -154,6 +156,23 @@ namespace Stipend
 					v = _obj->GetVariable(fmt::format("::{}_var", a_prop).c_str());  // (the property's own variable)
 				}
 				return v && v->IsInt() ? v->GetSInt() : 0;
+			}
+
+			bool Set(const char* a_prop, std::int32_t a_value)
+			{
+				if (!_obj) {
+					return false;
+				}
+				RE::BSScript::Variable* v = _obj->GetProperty(a_prop);
+				if (!v) {
+					v = _obj->GetVariable(fmt::format("::{}_var", a_prop).c_str());
+				}
+				if (!v) {
+					spdlog::warn("Test: FavorJarlsMakeFriendsScript.{} not found", a_prop);
+					return false;
+				}
+				v->SetSInt(a_value);
+				return true;
 			}
 
 		private:
@@ -362,6 +381,9 @@ namespace Stipend
 		void OnSave(SKSE::SerializationInterface* a_intfc)
 		{
 			std::lock_guard lk(g_mtx);
+			if (a_intfc->OpenRecord(kRecTest, kCosaveVersion)) {
+				a_intfc->WriteRecordData(g_testMask);
+			}
 			if (!a_intfc->OpenRecord(kRecStipend, kCosaveVersion)) {
 				return;
 			}
@@ -382,6 +404,7 @@ namespace Stipend
 			g_state = {};
 			g_now = {};
 			g_nextPay = -1.0f;
+			g_testMask = 0;
 		}
 
 		void OnLoad(SKSE::SerializationInterface* a_intfc)
@@ -389,6 +412,10 @@ namespace Stipend
 			std::lock_guard lk(g_mtx);
 			std::uint32_t   type, version, length;
 			while (a_intfc->GetNextRecordInfo(type, version, length)) {
+				if (type == kRecTest && version == kCosaveVersion) {
+					a_intfc->ReadRecordData(g_testMask);
+					continue;
+				}
 				if (type != kRecStipend || version != kCosaveVersion) {
 					continue;
 				}
@@ -475,14 +502,15 @@ namespace Stipend
 			r.thane = g_now[i].thane;
 			r.weekly = Weekly(h);
 			r.paid = g_state[i].paid;
+			r.testThane = ((g_testMask >> (i * 2)) & 0x3u) != 0;
 			st.rows.push_back(std::move(r));
 		}
 		return st;
 	}
 
-	void PayNow()
+	void PayNow(int a_hold)
 	{
-		SKSE::GetTaskInterface()->AddTask([] {
+		SKSE::GetTaskInterface()->AddTask([a_hold] {
 			if (!InGameNow()) {
 				return;
 			}
@@ -491,17 +519,64 @@ namespace Stipend
 			{
 				std::lock_guard lk(g_mtx);
 				for (std::size_t i = 0; i < kHoldCount; ++i) {
+					if (a_hold >= 0 && static_cast<std::size_t>(a_hold) != i) {
+						continue;
+					}
 					if (const int gold = g_now[i].thane ? Send(i, 1) : -1; gold >= 0) {
 						sent.push_back(kHolds[i].name);
 						total += gold;
 					}
 				}
 			}
-			spdlog::info("Pay now (from the menu): {} hold{} paid", sent.size(), sent.size() == 1 ? "" : "s");
+			spdlog::info("Pay now (from the menu): {} hold{} paid, {} gold", sent.size(), sent.size() == 1 ? "" : "s", total);
 			if (sent.empty()) {
-				Notify("You aren't Thane of any hold yet.");
+				Notify(a_hold >= 0 ? fmt::format("You aren't Thane of {}.", kHolds[a_hold].name) : "You aren't Thane of any hold yet.");
 			}
 			Announce(sent, total);
+		});
+	}
+
+	void TestThane(int a_hold, bool a_on)
+	{
+		SKSE::GetTaskInterface()->AddTask([a_hold, a_on] {
+			if (!InGameNow()) {
+				return;
+			}
+			ThaneFlags flags;
+			if (!flags.ok()) {
+				return;
+			}
+			{
+				std::lock_guard lk(g_mtx);
+				for (std::size_t i = 0; i < kHoldCount; ++i) {
+					if (a_hold >= 0 && static_cast<std::size_t>(a_hold) != i) {
+						continue;
+					}
+					const auto& h = kHolds[i];
+					if (a_on) {
+						if (g_now[i].thane) {
+							continue;  // already its Thane (for real, or by an earlier test)
+						}
+						// the flag that counts for whoever rules the hold now (Haafingar, or a ruler that can't be told: Imp)
+						const int   side = RulingSide(h) == 1 ? 1 : 0;
+						const char* prop = side == 1 ? h.sonsFlag : h.impFlag;
+						if (flags.Get(prop) == 0 && flags.Set(prop, 1)) {
+							g_testMask |= 1u << (i * 2 + side);
+							spdlog::info("Test: Thane of {} ({} = 1)", h.title, prop);
+						}
+					} else {
+						for (int side = 0; side < 2; ++side) {
+							const auto bit = 1u << (i * 2 + side);
+							if (g_testMask & bit) {
+								flags.Set(side == 1 ? h.sonsFlag : h.impFlag, 0);
+								g_testMask &= ~bit;
+								spdlog::info("Test: no longer Thane of {}", h.title);
+							}
+						}
+					}
+				}
+			}
+			Tick();  // the holds' status at once
 		});
 	}
 
