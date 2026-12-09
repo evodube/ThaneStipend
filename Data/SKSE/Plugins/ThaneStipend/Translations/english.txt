@@ -1,0 +1,226 @@
+# Thane Stipend - English (the source text every translation is made from)
+#
+# HOW TO TRANSLATE
+#   1. Copy this file and name it after your language, as the game names it (sLanguage in Skyrim.ini, lower case):
+#      german.txt, french.txt, spanish.txt, italian.txt, polish.txt, russian.txt, japanese.txt, chinese.txt ...
+#   2. Translate the text after each "=". Keep the keys (before "=") as they are.
+#   3. Save it as UTF-8 (no BOM).
+#
+#   {0} {1} {2} are filled in by the mod (a hold, a number of gold...): keep them, in any order your language needs.
+#   \n is a new line. Lines starting with # are notes. A key left out falls back to the English text.
+#
+# WHERE IT GOES
+#   Data\SKSE\Plugins\ThaneStipend\Translations\<language>.txt: the messages and the SKSE Menu Framework pages.
+#   The mod uses the game's language, or the one set in ThaneStipend.ini (Language=) or in the Settings page.
+#   The Jarls' letters are in ThaneStipend.esp: translate the plugin with xTranslator (or ESP-ESM Translator) as with
+#   any other mod. (Their English text is the letter.* keys at the end of this file.)
+
+language.name = English
+
+# ---------------------------------------------------------------- the holds
+# .name: in messages ("Your stipend from the Rift..."); .title: in the menu
+hold.Whiterun.name = Whiterun
+hold.Whiterun.title = Whiterun Hold
+hold.Haafingar.name = Haafingar
+hold.Haafingar.title = Haafingar
+hold.Eastmarch.name = Eastmarch
+hold.Eastmarch.title = Eastmarch
+hold.Rift.name = the Rift
+hold.Rift.title = The Rift
+hold.Reach.name = the Reach
+hold.Reach.title = The Reach
+hold.Falkreath.name = Falkreath
+hold.Falkreath.title = Falkreath Hold
+hold.Hjaalmarch.name = Hjaalmarch
+hold.Hjaalmarch.title = Hjaalmarch
+hold.Pale.name = the Pale
+hold.Pale.title = The Pale
+hold.Winterhold.name = Winterhold
+hold.Winterhold.title = Winterhold
+
+# ---------------------------------------------------------------- the Jarls (the menu's Jarl column)
+jarl.Balgruuf = Balgruuf the Greater
+jarl.Vignar = Vignar Gray-Mane
+jarl.Elisif = Elisif the Fair
+jarl.Brunwulf = Brunwulf Free-Winter
+jarl.Ulfric = Ulfric Stormcloak
+jarl.Maven = Maven Black-Briar
+jarl.Laila = Laila Law-Giver
+jarl.Igmund = Igmund
+jarl.Thongvor = Thongvor Silver-Blood
+jarl.Siddgeir = Siddgeir
+jarl.Dengeir = Dengeir of Stuhn
+jarl.Idgrod = Idgrod Ravencrone
+jarl.Sorli = Sorli the Builder
+jarl.Brina = Brina Merilis
+jarl.Skald = Skald the Elder
+jarl.Kraldar = Kraldar
+jarl.Korir = Korir
+
+# ---------------------------------------------------------------- messages (top left of the screen)
+# {0} a hold, {1} a second hold; gold amounts are the last number
+msg.courier.one = Your stipend from {0} is on its way by courier.
+msg.courier.two = Your stipends from {0} and {1} are on their way by courier.
+# {0} how many holds
+msg.courier.many = Your stipends from {0} holds are on their way by courier.
+# {0} a hold, {1} gold
+msg.direct.one = Your stipend from {0}: {1} gold.
+# {0} a hold, {1} a second hold, {2} gold
+msg.direct.two = Your stipends from {0} and {1}: {2} gold.
+# {0} how many holds, {1} gold
+msg.direct.many = Your stipends from {0} holds: {1} gold.
+# {0} gold
+msg.fallback.gold = The courier never found you. Your stipend ({0} gold) was delivered to you directly.
+msg.fallback = The courier never found you. Your stipend was delivered to you directly.
+# Delivery: with the steward. {0} a hold, {1} a second hold / how many holds
+msg.steward.one = Your stipend from {0} is waiting with its steward.
+msg.steward.two = Your stipends from {0} and {1} are waiting with their stewards.
+msg.steward.many = Your stipends from {0} holds are waiting with their stewards.
+# {0} gold, {1} a hold
+msg.steward.collected = Collected your stipend from {1}: {0} gold.
+# Delivery: Skald's Mail. {0} a hold, {1} a second hold / how many holds
+msg.mail.one = Your stipend from {0} has been sent to your mailbox.
+msg.mail.two = Your stipends from {0} and {1} have been sent to your mailbox.
+msg.mail.many = Your stipends from {0} holds have been sent to your mailbox.
+
+# ---------------------------------------------------------------- SKSE Menu Framework
+menu.section = Thane Stipend
+menu.holds = Holds
+menu.settings = Settings
+
+holds.load = Load a game to see your holds.
+# {0} how many holds you're Thane of
+holds.count = Thane of {0} of 9 holds
+col.hold = Hold
+col.jarl = Jarl
+col.thane = Thane
+col.week = A week
+col.paid = Paid so far
+yes = Yes
+no = No
+# {0} a number
+gold = {0} gold
+# {0} the day of the week, {1} when ("tomorrow", "in 3 days"), {2} gold
+payday.total = Next payday: {0}, {1}. {2} gold a week in all.
+payday = Next payday: {0}, {1}.
+when.hour = within the hour
+# {0} hours / days
+when.hours = in {0} hours
+when.tomorrow = tomorrow
+when.days = in {0} days
+holds.become = Become a hold's Thane and its Jarl pays you a stipend every week, from the first payday after.
+# {0} gold, {1} hours
+holds.courier = The courier is on his way with {0} gold (for {1} hours now).
+# {0} gold
+holds.steward = Waiting with the stewards: {0} gold.
+holds.civilwar = The Jarl who rules the hold sends the stipend: if the civil war or the peace council replaces them, you're no longer Thane there until the new Jarl names you Thane too.
+
+set.stipend = Stipend
+set.major = Gold a week: major hold
+set.major.hint = Whiterun, Haafingar, Eastmarch, the Rift and the Reach.
+set.minor = Gold a week: minor hold
+set.minor.hint = Falkreath, Hjaalmarch, the Pale and Winterhold.
+set.delivery = Delivery
+set.how = Stipends arrive
+set.how.courier = By courier
+set.how.steward = With the hold's steward
+set.how.mail = By Skald's Mail
+set.how.direct = Straight to your purse
+set.how.courier.hint = The courier finds you and hands over the gold with the Jarl's letter.
+set.how.steward.hint = Each hold's steward keeps your stipend until you ask for it, and hands it over with the Jarl's letter. They keep it however long you're away.
+set.how.mail.hint = The gold and the Jarl's letter go to your primary Skald's Mail mailbox. Until you have one (or without Skald's Mail), the courier brings them.
+set.how.mail.missing = (Skald's Mail isn't installed: the courier brings them.)
+set.how.mail.nobox = (You have no primary mailbox yet: the courier brings them until you do.)
+set.how.mail.ok = (Skald's Mail found, and your primary mailbox.)
+set.how.direct.hint = No courier and no letter: the gold goes straight into your purse on payday.
+set.courierhours = Courier gives up after (hours)
+set.courierhours.on = If he hasn't reached you by then, the gold and the letter are handed to you directly.
+set.courierhours.off = 0: wait for him however long it takes.
+set.payday = Payday
+set.paidevery = Paid every
+set.payday.hint = From 8 in the morning.
+set.backpay = Back pay: weeks at most
+set.backpay.hint = Paydays slept, waited or travelled through are paid all at once, up to this many weeks.
+set.messages = Messages
+set.language = Language
+# {0} the game's language
+set.language.game = The game's language ({0})
+set.language.hint = For the menu and the messages. Drop a translation in SKSE\Plugins\ThaneStipend\Translations to add a language.
+set.saved = Saved to ThaneStipend.ini as you change them.
+
+# ---------------------------------------------------------------- the steward (in ThaneStipend.esp)
+# what you say to a hold's steward when your stipend is waiting with them, and their answer
+steward.prompt = I've come for my stipend as Thane.
+steward.reply = Of course, Thane. The Jarl had it set aside for you.
+
+# ---------------------------------------------------------------- the Jarls' letters (in ThaneStipend.esp)
+# .title: the letter's name in the inventory; .body: the letter (\n is a new line); .signature: under it
+letter.greeting = Thane,
+
+letter.Balgruuf.title = Letter from Jarl Balgruuf
+letter.Balgruuf.body = Proventus tells me I'm to sign this. For once I'm glad to.\n\nWhiterun has had a good deal to thank you for, and a Jarl who forgets his debts doesn't stay Jarl for long. The courier carries your stipend as Thane of this hold.\n\nSpend it on something sharp or something warm. And if you're near Dragonsreach, there's a seat at my table.
+letter.Balgruuf.signature = Balgruuf the Greater, Jarl of Whiterun
+
+letter.Vignar.title = Letter from Jarl Vignar
+letter.Vignar.body = Whiterun is a Nord city again, and you helped keep it that way.\n\nThe Gray-Manes pay their debts, and so does this hold. The courier has your stipend as Thane. Spend it on good mead and better steel, and give the Battle-Borns my regards when you pass their farm.
+letter.Vignar.signature = Vignar Gray-Mane, Jarl of Whiterun
+
+letter.Elisif.title = Letter from Jarl Elisif
+letter.Elisif.body = Falk insists a stipend is a matter for the treasury and not for letters. I wanted you to have a note from me all the same.\n\nSolitude stands because of people like you. Please accept this, with my gratitude, as Thane of Haafingar. And do visit the Blue Palace when you are in the city. The court is far less dull when you are in it.
+letter.Elisif.signature = Elisif the Fair, Jarl of Solitude
+
+letter.Brunwulf.title = Letter from Jarl Brunwulf
+letter.Brunwulf.body = The Gray Quarter has new roofs this season, and Windhelm a quieter heart than it had. Some of that is your doing.\n\nThe courier carries your stipend as Thane of Eastmarch, and with it the thanks of every Dunmer and Nord in this city who sleeps a little easier.
+letter.Brunwulf.signature = Brunwulf Free-Winter, Jarl of Windhelm
+
+letter.Ulfric.title = Letter from Jarl Ulfric
+letter.Ulfric.body = Skyrim remembers those who stand with her. Windhelm counts you among them.\n\nYour stipend as Thane of Eastmarch is small beside what you've given this hold, but it is given freely. Keep your blade ready. Talos guide you.
+letter.Ulfric.signature = Ulfric Stormcloak, Jarl of Windhelm
+
+letter.Maven.title = Letter from Jarl Maven
+letter.Maven.body = Riften looks after its friends, and you have been a useful one.\n\nConsider this stipend a token of my regard for the Thane of the Rift. Spend it in the Rift, where it can do some good. I'll know if you don't.
+letter.Maven.signature = Maven Black-Briar, Jarl of Riften
+
+letter.Laila.title = Letter from Jarl Laila
+letter.Laila.body = I wanted to write this myself rather than leave it to Anuriel.\n\nRiften is better for having you as its Thane, and the courier carries the stipend that is yours by right. When you are next in the city, come and tell me honestly how the Rift fares. Few people do.
+letter.Laila.signature = Laila Law-Giver, Jarl of Riften
+
+letter.Igmund.title = Letter from Jarl Igmund
+letter.Igmund.body = The Reach has a long memory for wrongs. I would like it to have one for kindness as well.\n\nThe courier carries your stipend as Thane of the Reach, paid in good Markarth silver. Watch the roads. The Forsworn do not care whose Thane you are.
+letter.Igmund.signature = Igmund, Jarl of Markarth
+
+letter.Thongvor.title = Letter from Jarl Thongvor
+letter.Thongvor.body = The Silver-Bloods built this city, and I mean to keep it standing. You've done your part.\n\nYour stipend as Thane of the Reach rides with the courier. Spend it in Markarth. Most of the shops are ours anyway.
+letter.Thongvor.signature = Thongvor Silver-Blood, Jarl of Markarth
+
+letter.Siddgeir.title = Letter from Jarl Siddgeir
+letter.Siddgeir.body = Nenya tells me the hold owes you a stipend as Thane of Falkreath, so here it is.\n\nTry not to spend it all at Dead Man's Drink in one night. Then again, I would.
+letter.Siddgeir.signature = Siddgeir, Jarl of Falkreath
+
+letter.Dengeir.title = Letter from Jarl Dengeir
+letter.Dengeir.body = Falkreath is quiet again, and quiet suits an old man.\n\nThe courier has your stipend as Thane. Mind the Imperials on the roads, and keep your eyes open. There's more going on in this hold than most folk see.
+letter.Dengeir.signature = Dengeir of Stuhn, Jarl of Falkreath
+
+letter.Idgrod.title = Letter from Jarl Idgrod
+letter.Idgrod.body = I saw this letter in a dream before I wrote it, so perhaps you already know what it says.\n\nHjaalmarch is kind to those who are kind to it. The courier carries your stipend as Thane. Mind the mists on the road home.
+letter.Idgrod.signature = Idgrod Ravencrone, Jarl of Morthal
+
+letter.Sorli.title = Letter from Jarl Sorli
+letter.Sorli.body = I'm better with a saw than a quill, so I'll keep this short.\n\nMorthal owes its Thane, and we pay what we owe. The courier has your stipend. Come by the longhouse sometime. There's always something that needs mending.
+letter.Sorli.signature = Sorli the Builder, Jarl of Morthal
+
+letter.Brina.title = Letter from Jarl Brina
+letter.Brina.body = The Pale is under the Empire's protection now, and the Empire's friends are its friends.\n\nThe courier carries your stipend as Thane of the Pale, paid on time, as everything in Dawnstar now is.
+letter.Brina.signature = Brina Merilis, Jarl of Dawnstar
+
+letter.Skald.title = Letter from Jarl Skald
+letter.Skald.body = There are few in the Pale worth trusting these days. You're one of them.\n\nTake your stipend as Thane with my thanks, and keep a sharp eye out for Imperial spies. They're everywhere, mark my words.
+letter.Skald.signature = Skald the Elder, Jarl of Dawnstar
+
+letter.Kraldar.title = Letter from Jarl Kraldar
+letter.Kraldar.body = Winterhold was once the seat of a kingdom. We are fewer now, but not poorer in gratitude.\n\nThe courier carries your stipend as Thane of Winterhold, with my thanks.
+letter.Kraldar.signature = Kraldar, Jarl of Winterhold
+
+letter.Korir.title = Letter from Jarl Korir
+letter.Korir.body = Winterhold isn't what it was, and I'll not pretend this stipend is much.\n\nBut it's honest coin from an honest hold, and it's yours, Thane. Keep clear of the College if you know what's good for you.
+letter.Korir.signature = Korir, Jarl of Winterhold
