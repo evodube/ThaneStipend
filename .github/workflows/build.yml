@@ -1,0 +1,173 @@
+name: build
+
+# Every push compiles the DLL (a check, nothing handed out). The installable package goes to the
+# dist branch when the workflow is run by hand (Actions > build > Run workflow) or a commit message says [dist].
+on:
+  push:
+    paths-ignore: ['**.md', '.gitignore']   # notes alone don't need a build
+  pull_request:
+  workflow_dispatch:
+
+# a newer push makes an older run on the same branch pointless
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # the plugin job pushes its logs (ci-logs) and, when run by hand, the package (dist)
+
+jobs:
+  plugin:
+    runs-on: windows-2022
+    env:
+      VCPKG_COMMIT: 9e593bb18ea69cc5095e012465dcd675a822ed0d   # vcpkg 2026.07.29
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bincache
+      VCPKG_DEFAULT_TRIPLET: x64-windows-static-md
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true   # CommonLibSSE-NG only: its own submodule (OpenVR) is for VR builds, which this isn't
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-bincache
+          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ env.VCPKG_COMMIT }}-
+
+      - name: CommonLib commit
+        id: clib
+        shell: pwsh
+        run: echo "sha=$(git -C extern/CommonLibSSE-NG rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore build folder
+        id: buildcache
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: build-v3-${{ steps.clib.outputs.sha }}-${{ hashFiles('vcpkg.json', 'CMakeLists.txt') }}
+          restore-keys: |
+            build-v3-${{ steps.clib.outputs.sha }}-
+            build-v2-${{ steps.clib.outputs.sha }}-
+
+      - name: Date CommonLib's sources and the CMake files back
+        shell: pwsh
+        run: |
+          $old = Get-Date "2000-01-01"
+          Get-ChildItem extern -Recurse -File | ForEach-Object { $_.LastWriteTime = $old }
+          # and the files CMake watches: a fresh checkout's new dates would make the cached build configure itself again
+          foreach ($f in @('CMakeLists.txt', 'vcpkg.json')) { (Get-Item $f).LastWriteTime = $old }
+          # our own sources: those unchanged since the cached build was made are dated back too, so only the changed ones
+          # compile (a fresh checkout dates every file now, which would rebuild them all, the precompiled header first)
+          if (Test-Path build/src-hashes.txt) {
+            $seen = @{}
+            Get-Content build/src-hashes.txt | ForEach-Object { $p = $_.Split(' ', 2); $seen[$p[1]] = $p[0] }
+            $kept = 0
+            Get-ChildItem src -Recurse -File | ForEach-Object {
+              $rel = Resolve-Path -Relative $_.FullName
+              if ($seen[$rel] -eq (Get-FileHash $_.FullName -Algorithm SHA1).Hash) { $_.LastWriteTime = $old; $kept++ }
+            }
+            Write-Output "$kept source files unchanged since the cached build"
+          }
+
+      # The build folder from a run with the same CommonLib, CMakeLists.txt and vcpkg.json is already configured (its
+      # libraries installed, CommonLib built): vcpkg isn't bootstrapped, configuring is skipped, only changed sources compile.
+      - name: Set up vcpkg
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" | Out-Null
+          # just the one commit, not the whole history
+          git init -q "$env:VCPKG_ROOT"
+          git -C "$env:VCPKG_ROOT" fetch -q --depth 1 https://github.com/microsoft/vcpkg $env:VCPKG_COMMIT
+          git -C "$env:VCPKG_ROOT" checkout -q FETCH_HEAD
+          if ("${{ steps.buildcache.outputs.cache-hit }}" -eq "true") {
+            # the cached build is configured already: it only needs the toolchain file to be there, and no newer than it
+            Get-ChildItem "$env:VCPKG_ROOT/scripts" -Recurse -File | ForEach-Object { $_.LastWriteTime = Get-Date "2000-01-01" }
+            exit 0
+          }
+          # and vcpkg.json's baseline commit, which vcpkg reads its package versions from
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          git -C "$env:VCPKG_ROOT" fetch -q --depth 1 https://github.com/microsoft/vcpkg $baseline
+          & "$env:VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+
+      - name: Configure
+        id: configure
+        if: steps.buildcache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path logs | Out-Null
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static-md -DVCPKG_APPLOCAL_DEPS=OFF `
+            "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`$<`$<CONFIG:Debug>:Debug>DLL" 2>&1 | Tee-Object -FilePath logs/configure.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Build
+        id: build
+        if: steps.configure.outcome != 'failure'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path logs | Out-Null
+          cmake --build build --config Release --parallel -- /p:CL_MPCount=4 /nologo /v:minimal 2>&1 | Tee-Object -FilePath logs/build.txt
+          $code = $LASTEXITCODE
+          Select-String -Path logs/build.txt -Pattern ': (fatal )?error ' | Select-Object -First 40 | ForEach-Object { Write-Output "::error::$($_.Line.Trim())" }
+          if ($code -ne 0) { exit 1 }
+
+      - name: Note the sources the build folder was built from
+        if: steps.build.outcome == 'success' && steps.buildcache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          Get-ChildItem src -Recurse -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA1).Hash) $(Resolve-Path -Relative $_.FullName)" } | Out-File build/src-hashes.txt
+
+      - name: Publish logs to ci-logs branch
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path logs | Out-Null
+          if (Test-Path build/vcpkg-manifest-install.log) { Copy-Item build/vcpkg-manifest-install.log logs/ }
+          "run ${{ github.run_id }} sha ${{ github.sha }} configure=${{ steps.configure.outcome }} build=${{ steps.build.outcome }}" | Out-File logs/STATUS.txt
+          Copy-Item -Recurse logs $env:RUNNER_TEMP/logs-out
+          cd $env:RUNNER_TEMP/logs-out
+          git init -q -b ci-logs
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A; git commit -q -m "logs for run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-logs
+
+      - name: Fail if configure or build failed
+        if: steps.configure.outcome == 'failure' || steps.build.outcome != 'success'
+        shell: pwsh
+        run: exit 1
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "package"
+          $p = "$out/Data/SKSE/Plugins/ThaneStipend"
+          New-Item -ItemType Directory -Force -Path $p | Out-Null
+          Copy-Item build/Release/ThaneStipend.dll "$out/Data/SKSE/Plugins/"
+          Copy-Item ThaneStipend.ini "$out/Data/SKSE/Plugins/"
+          Copy-Item ThaneStipend.esp "$out/Data/"
+          Copy-Item LICENSE.txt "$p/"
+
+      - name: Publish package to dist branch
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]')
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse package $env:RUNNER_TEMP/dist-out
+          if (Test-Path build/Release/ThaneStipend.pdb) { Copy-Item build/Release/ThaneStipend.pdb $env:RUNNER_TEMP/dist-out/ }
+          "run ${{ github.run_id }} sha ${{ github.sha }}" | Out-File $env:RUNNER_TEMP/dist-out/BUILD.txt
+          cd $env:RUNNER_TEMP/dist-out
+          git init -q -b dist
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A; git commit -q -m "ThaneStipend build ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dist
+
+      - name: Upload package
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThaneStipend
+          path: package/

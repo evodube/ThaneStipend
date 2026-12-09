@@ -1,0 +1,146 @@
+// Thane Stipend - a weekly stipend by courier for every hold where you're Thane, in Skyrim Special Edition.
+// Copyright (C) 2026 evodube. GPL-3.0 (LICENSE.txt).
+//
+// SKSE Menu Framework: "Thane Stipend" with two pages.
+//   Holds    - each hold: its Jarl, whether you're its Thane, its weekly stipend and what it's paid so far; the next payday
+//   Settings - the stipends, the payday, back pay, the message; saved to ThaneStipend.ini as they change
+#include "Menu.h"
+#include "Config.h"
+#include "Stipend.h"
+
+#define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
+#include "SKSEMenuFramework.h"
+
+namespace Menu
+{
+	namespace
+	{
+		namespace UI = ImGuiMCP;
+
+		void Hint(const char* a_text)
+		{
+			UI::TextDisabled("%s", a_text);
+			UI::Spacing();
+		}
+
+		std::string WhenPayday(float a_days)
+		{
+			const int hours = static_cast<int>(std::ceil(a_days * 24.0f));
+			if (hours <= 1) {
+				return "within the hour";
+			}
+			if (hours < 24) {
+				return fmt::format("in {} hours", hours);
+			}
+			const int days = static_cast<int>(std::round(a_days));
+			return days == 1 ? "tomorrow" : fmt::format("in {} days", days);
+		}
+
+		void __stdcall HoldsPage()
+		{
+			const auto st = Stipend::Snapshot();
+			if (!st.ready) {
+				Hint("Load a game to see your holds.");
+				return;
+			}
+
+			int thanes = 0, weekly = 0;
+			for (const auto& r : st.rows) {
+				if (r.thane) {
+					++thanes;
+					weekly += r.weekly;
+				}
+			}
+			UI::SeparatorText(fmt::format("Thane of {} of 9 holds", thanes).c_str());
+			if (UI::BeginTable("holds", 5, UI::ImGuiTableFlags_RowBg | UI::ImGuiTableFlags_Borders | UI::ImGuiTableFlags_SizingStretchProp)) {
+				UI::TableSetupColumn("Hold");
+				UI::TableSetupColumn("Jarl");
+				UI::TableSetupColumn("Thane");
+				UI::TableSetupColumn("A week");
+				UI::TableSetupColumn("Paid so far");
+				UI::TableHeadersRow();
+				for (const auto& r : st.rows) {
+					UI::TableNextRow();
+					UI::TableNextColumn();
+					UI::Text("%s", r.title);
+					UI::TableNextColumn();
+					UI::Text("%s", r.jarl.c_str());
+					UI::TableNextColumn();
+					if (r.thane) {
+						UI::Text("Yes");
+					} else {
+						UI::TextDisabled("No");
+					}
+					UI::TableNextColumn();
+					if (r.thane) {
+						UI::Text("%d gold", r.weekly);
+					} else {
+						UI::TextDisabled("%d gold", r.weekly);
+					}
+					UI::TableNextColumn();
+					UI::Text("%d gold", r.paid);
+				}
+				UI::EndTable();
+			}
+
+			UI::Spacing();
+			const auto& day = Config::kDays[Config::Get().payday];
+			if (thanes) {
+				UI::Text("Next payday: %s, %s. %d gold a week in all.", day, WhenPayday(st.daysToPayday).c_str(), weekly);
+			} else {
+				UI::Text("Next payday: %s, %s.", day, WhenPayday(st.daysToPayday).c_str());
+				Hint("Become a hold's Thane and its Jarl pays you a stipend every week, from the first payday after.");
+			}
+			Hint("The Jarl who rules the hold sends the stipend: if the civil war or the peace council replaces them, you're "
+				 "no longer Thane there until the new Jarl names you Thane too.");
+
+			UI::SeparatorText("Testing");
+			if (UI::Button("Send a week's stipend now")) {
+				Stipend::PayNow();
+			}
+			Hint("A week's stipend from every hold where you're Thane, by courier, on top of the usual paydays.");
+		}
+
+		void __stdcall SettingsPage()
+		{
+			auto& v = Config::Edit();
+			bool  c = false;
+
+			UI::SeparatorText("Stipend");
+			c |= UI::SliderInt("Gold a week: major hold", &v.goldMajor, 0, 1000);
+			Hint("Whiterun, Haafingar, Eastmarch, the Rift and the Reach.");
+			c |= UI::SliderInt("Gold a week: minor hold", &v.goldMinor, 0, 1000);
+			Hint("Falkreath, Hjaalmarch, the Pale and Winterhold.");
+
+			UI::SeparatorText("Payday");
+			if (UI::Combo("Paid every", &v.payday, Config::kDays.data(), static_cast<int>(Config::kDays.size()))) {
+				c = true;
+				Stipend::PaydayChanged();
+			}
+			Hint("From 8 in the morning. The courier then finds you as he does with any delivery.");
+			c |= UI::SliderInt("Back pay: weeks at most", &v.backPayWeeks, 1, 52);
+			Hint("Paydays slept, waited or travelled through are paid all at once, up to this many weeks.");
+
+			UI::SeparatorText("Messages");
+			c |= UI::Checkbox("\"Your stipend from Whiterun is on its way by courier.\"", &v.msgSent);
+
+			if (c) {
+				Config::Save();
+			}
+			UI::Spacing();
+			Hint("Saved to ThaneStipend.ini as you change them.");
+		}
+	}
+
+	void Register()
+	{
+		if (!SKSEMenuFramework::IsInstalled()) {
+			spdlog::info("SKSE Menu Framework not installed: settings are in ThaneStipend.ini");
+			return;
+		}
+		SKSEMenuFramework::SetSection("Thane Stipend");
+		SKSEMenuFramework::AddSectionItem("Holds", HoldsPage);
+		SKSEMenuFramework::AddSectionItem("Settings", SettingsPage);
+		spdlog::info("Pages added to SKSE Menu Framework");
+	}
+}
