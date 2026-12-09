@@ -10,11 +10,10 @@
 #   \n is a new line. Lines starting with # are notes. A key left out falls back to the English text.
 #
 # WHERE IT GOES
-#   - In game (messages, the SKSE Menu Framework pages): Data\SKSE\Plugins\ThaneStipend\Translations\<language>.txt.
-#     The mod uses the game's language, or the one set in ThaneStipend.ini (Language=) or in the Settings page.
-#   - The Jarls' letters are inside ThaneStipend.esp: tools/make_esp.py --lang <language> builds a translated
-#     ThaneStipend.esp from this file (the letter.* keys). Or translate the plugin with xTranslator / ESP-ESM Translator
-#     as with any other mod.
+#   Data\SKSE\Plugins\ThaneStipend\Translations\<language>.txt: the messages and the SKSE Menu Framework pages.
+#   The mod uses the game's language, or the one set in ThaneStipend.ini (Language=) or in the Settings page.
+#   The Jarls' letters are in ThaneStipend.esp: translate the plugin with xTranslator (or ESP-ESM Translator) as with
+#   any other mod. (Their English text is the letter.* keys at the end of this file.)
 
 language.name = English
 
@@ -125,7 +124,7 @@ set.messages = Messages
 set.language = Language
 # {0} the game's language
 set.language.game = The game's language ({0})
-set.language.hint = The menu and the messages. The Jarls' letters are in the language chosen when installing the mod.
+set.language.hint = For the menu and the messages. Drop a translation in SKSE\Plugins\ThaneStipend\Translations to add a language.
 set.saved = Saved to ThaneStipend.ini as you change them.
 
 # ---------------------------------------------------------------- the Jarls' letters (in ThaneStipend.esp)

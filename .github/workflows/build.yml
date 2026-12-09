@@ -67,14 +67,14 @@ jobs:
           (Get-Content src/BuildFlags.h -Raw) -replace '#define TS_TESTING 1', '#define TS_TESTING 0' | Set-Content src/BuildFlags.h -NoNewline
           if (-not (Select-String -Path src/BuildFlags.h -Pattern '#define TS_TESTING 0' -Quiet)) { Write-Output "::error::BuildFlags.h not rewritten"; exit 1 }
 
-      # the plugins (English and each translation's letters) and EspIds.h must be what tools/make_esp.py makes from
-      # translations/: a translation changed without running it fails here
-      - name: Plugins match the translations
+      # the plugin and EspIds.h must be what tools/make_esp.py makes from translations/english.txt: the letters' text
+      # changed without running it fails here
+      - name: Plugin matches english.txt
         shell: pwsh
         run: |
           python tools/make_esp.py
-          git -c core.autocrlf=false diff --exit-code --stat -- ThaneStipend.esp letters src/EspIds.h
-          if ($LASTEXITCODE -ne 0) { Write-Output "::error::run python tools/make_esp.py and commit the plugins it writes"; exit 1 }
+          git -c core.autocrlf=false diff --exit-code --stat -- ThaneStipend.esp src/EspIds.h
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::run python tools/make_esp.py and commit the plugin it writes"; exit 1 }
 
       - name: Date CommonLib's sources and the CMake files back
         shell: pwsh
@@ -166,26 +166,17 @@ jobs:
         shell: pwsh
         run: exit 1
 
-      # A FOMOD installer: Core (the DLL, its INI and translations, the English plugin) always, then the language of the
-      # Jarls' letters (Letters/<language>/ThaneStipend.esp over the English one), picked when installing
       - name: Package
         shell: pwsh
         run: |
           $out = "package"
-          $core = "$out/Core"
-          $p = "$core/SKSE/Plugins/ThaneStipend"
+          $p = "$out/Data/SKSE/Plugins/ThaneStipend"
           New-Item -ItemType Directory -Force -Path "$p/Translations" | Out-Null
-          Copy-Item build/Release/ThaneStipend.dll "$core/SKSE/Plugins/"
-          Copy-Item ThaneStipend.ini "$core/SKSE/Plugins/"
-          Copy-Item ThaneStipend.esp "$core/"
+          Copy-Item build/Release/ThaneStipend.dll "$out/Data/SKSE/Plugins/"
+          Copy-Item ThaneStipend.ini "$out/Data/SKSE/Plugins/"
+          Copy-Item ThaneStipend.esp "$out/Data/"
           Copy-Item LICENSE.txt "$p/"
           Copy-Item translations/*.txt "$p/Translations/"
-          Copy-Item -Recurse letters "$out/Letters"
-          New-Item -ItemType Directory -Force -Path "$out/fomod" | Out-Null
-          $version = [regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(ThaneStipend VERSION ([0-9.]+)').Groups[1].Value
-          (Get-Content fomod/info.xml -Raw -Encoding utf8) -replace '@VERSION@', $version | Set-Content "$out/fomod/info.xml" -Encoding utf8NoBOM -NoNewline
-          Copy-Item fomod/ModuleConfig.xml "$out/fomod/"
-          Get-ChildItem -Recurse $out -File | ForEach-Object { Resolve-Path -Relative $_.FullName }
 
       - name: Publish package to dist branch
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]') || contains(github.event.head_commit.message, '[nexus]')

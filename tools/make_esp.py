@@ -2,9 +2,8 @@
 # Thane Stipend - a weekly stipend by courier for every hold where you're Thane, in Skyrim Special Edition.
 # Copyright (C) 2026 evodube. GPL-3.0 (LICENSE.txt).
 
-"""Generates ThaneStipend.esp (ESL-flagged, no scripts: ThaneStipend.dll does the work) and src/EspIds.h, and the
-translated plugins letters/<language>/ThaneStipend.esp (the letters' text from translations/<language>.txt; the FOMOD
-installer puts the one chosen over the English one).
+"""Generates ThaneStipend.esp (ESL-flagged, no scripts: ThaneStipend.dll does the work) and src/EspIds.h, the
+letters' text from translations/english.txt. (Translators translate the plugin with xTranslator, as any other mod's.)
 
 Records:
   BOOK  TS_Letter<Jarl>  - one letter per Jarl, the note the courier brings with the gold. Each hold has its
@@ -14,8 +13,7 @@ Records:
 The hold table (Skyrim.esm's Jarls, as placed in the world, and the thane flags on FavorJarlsMakeFriends) is written to
 src/EspIds.h too, so the DLL and the plugin never disagree.
 
-Usage: python3 tools/make_esp.py              (English + every translation)
-       python3 tools/make_esp.py --lang german (that one only)
+Usage: python3 tools/make_esp.py
 """
 import os, struct
 
@@ -141,17 +139,6 @@ def build(lang, out):
 
 
 def main():
-    import argparse
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--lang", help="build only this language's ThaneStipend.esp (into letters/<lang>/)")
-    a = ap.parse_args()
-    langs = sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, "translations")) if f.endswith(".txt") and f != "english.txt")
-    for lang in ([a.lang] if a.lang else langs):
-        if lang != "english":
-            esp = build(lang, os.path.join(ROOT, "letters", lang, PLUGIN))
-            print(f"wrote letters/{lang}/{PLUGIN} ({len(esp)} bytes)")
-    if a.lang:
-        return
     esp = build("english", os.path.join(ROOT, PLUGIN))
 
     L = ["// Thane Stipend - a weekly stipend by courier for every hold where you're Thane, in Skyrim Special Edition.",
