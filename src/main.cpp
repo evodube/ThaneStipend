@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "Menu.h"
 #include "Stipend.h"
+#include "BuildFlags.h"
 
 namespace
 {
@@ -46,6 +47,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 	SetupLog();
 	spdlog::info("Thane Stipend {} loaded, game {}", SKSE::PluginDeclaration::GetSingleton()->GetVersion().string("."sv),
 		REL::Module::get().version().string("."sv));
+	spdlog::info("Testing tools: {}", TS_TESTING ? "in (a build for testing)" : "left out (a Nexus release)");
 	Config::Load();
 	Stipend::Install();
 	if (!SKSE::GetMessagingInterface()->RegisterListener(OnMessage)) {

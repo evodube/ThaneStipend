@@ -15,12 +15,16 @@ Works with SE 1.5.97, AE 1.6.x and 1.7.x (Steam and GOG) from one DLL. Changes n
 - **The civil war and the peace council**: the game keeps a separate Thane title for each side's Jarl. When a hold changes hands, you're no longer Thane there (as with the guards' pardon) and its stipend stops until the new Jarl names you Thane too.
 - A corner message says when stipends are on their way ("Your stipend from Whiterun is on its way by courier."), and can be switched off.
 - **SKSE Menu Framework** > Thane Stipend:
-  - **Holds**: every hold with its Jarl, whether you're its Thane, its weekly stipend and what it has paid you so far, and the next payday. **Testing**: per hold, **Make me Thane** (sets only the game's Thane flag for the ruling Jarl: no housecarl, weapon or quest; **Take back** undoes it) and **Send a week** (that hold's stipend now), plus the same for every hold at once.
+  - **Holds**: every hold with its Jarl, whether you're its Thane, its weekly stipend and what it has paid you so far, and the next payday. **Testing** (only in builds made for testing; Nexus releases leave it out of the DLL): per hold, **Make me Thane** (sets only the game's Thane flag for the ruling Jarl: no housecarl, weapon or quest; **Take back** undoes it) and **Send a week** (that hold's stipend now), plus the same for every hold at once.
   - **Settings**: gold a week for major and minor holds, courier or straight to you, the payday, the most weeks of back pay, the message.
 
 ## How it tells where you're Thane
 
 From the game's own flags, the ones the guards check before letting a Thane off a bounty (FavorJarlsMakeFriendsScript, `<Hold>ImpGetOutofJail` / `<Hold>SonsGetOutofJail`), and which side's Jarl rules the hold right now (Skyrim.esm's GovRuling faction). Haafingar has only Elisif, so either of its flags counts.
+
+## Builds
+
+Every push compiles the DLL. A commit message with `[dist]` (or running the workflow by hand) publishes a package for testing, with the Holds page's Testing tools compiled in; `[nexus]` (or ticking "Nexus release" when running it by hand) publishes a Nexus release without them (`src/BuildFlags.h`, `TS_TESTING`). The `dist` branch's BUILD.txt says which.
 
 ## Files
 

@@ -5,6 +5,7 @@
 //   Holds    - each hold: its Jarl, whether you're its Thane, its weekly stipend and what it's paid so far; the next payday
 //   Settings - the stipends, courier or straight to you, the payday, back pay, the message; saved to ThaneStipend.ini as they change
 #include "Menu.h"
+#include "BuildFlags.h"
 #include "Config.h"
 #include "Stipend.h"
 
@@ -97,6 +98,7 @@ namespace Menu
 			Hint("The Jarl who rules the hold sends the stipend: if the civil war or the peace council replaces them, you're "
 				 "no longer Thane there until the new Jarl names you Thane too.");
 
+#if TS_TESTING
 			UI::SeparatorText("Testing");
 			Hint("Make yourself Thane of a hold to try its stipend: only the game's Thane flag is set (no housecarl, weapon or "
 				 "quest), and Take back undoes it. Send a week pays that hold's weekly stipend now, the way set in Settings.");
@@ -156,6 +158,7 @@ namespace Menu
 			if (st.courierGold >= 0 && UI::Button("Courier gives up now")) {
 				Stipend::CourierGiveUp();
 			}
+#endif
 		}
 
 		void __stdcall SettingsPage()

@@ -1,12 +1,18 @@
 name: build
 
 # Every push compiles the DLL (a check, nothing handed out). The installable package goes to the
-# dist branch when the workflow is run by hand (Actions > build > Run workflow) or a commit message says [dist].
+# dist branch when the workflow is run by hand (Actions > build > Run workflow) or a commit message says [dist] (a build
+# for testing, the testing tools in) or [nexus] (a Nexus release, without them).
 on:
   push:
     paths-ignore: ['**.md', '.gitignore']   # notes alone don't need a build
   pull_request:
   workflow_dispatch:
+    inputs:
+      nexus:
+        description: 'Nexus release: leave the testing tools out of the DLL'
+        type: boolean
+        default: false
 
 # a newer push makes an older run on the same branch pointless
 concurrency:
@@ -50,6 +56,16 @@ jobs:
           restore-keys: |
             build-v3-${{ steps.clib.outputs.sha }}-
             build-v2-${{ steps.clib.outputs.sha }}-
+
+      # Builds are made for testing (the Holds page's Testing tools compiled in) unless it's a Nexus release: run by hand
+      # with "Nexus release" ticked, or a commit message saying [nexus]. src/BuildFlags.h is rewritten here (it changes
+      # nothing in the repo), and the sources step below sees it changed, so the files using it compile again.
+      - name: Nexus release - no testing tools
+        if: github.event.inputs.nexus == 'true' || contains(github.event.head_commit.message, '[nexus]')
+        shell: pwsh
+        run: |
+          (Get-Content src/BuildFlags.h -Raw) -replace '#define TS_TESTING 1', '#define TS_TESTING 0' | Set-Content src/BuildFlags.h -NoNewline
+          if (-not (Select-String -Path src/BuildFlags.h -Pattern '#define TS_TESTING 0' -Quiet)) { Write-Output "::error::BuildFlags.h not rewritten"; exit 1 }
 
       - name: Date CommonLib's sources and the CMake files back
         shell: pwsh
@@ -153,12 +169,13 @@ jobs:
           Copy-Item LICENSE.txt "$p/"
 
       - name: Publish package to dist branch
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]')
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]') || contains(github.event.head_commit.message, '[nexus]')
         shell: pwsh
         run: |
           Copy-Item -Recurse package $env:RUNNER_TEMP/dist-out
           if (Test-Path build/Release/ThaneStipend.pdb) { Copy-Item build/Release/ThaneStipend.pdb $env:RUNNER_TEMP/dist-out/ }
-          "run ${{ github.run_id }} sha ${{ github.sha }}" | Out-File $env:RUNNER_TEMP/dist-out/BUILD.txt
+          $kind = if (Select-String -Path src/BuildFlags.h -Pattern '#define TS_TESTING 0' -Quiet) { "nexus (no testing tools)" } else { "testing (testing tools in)" }
+          "run ${{ github.run_id }} sha ${{ github.sha }} $kind" | Out-File $env:RUNNER_TEMP/dist-out/BUILD.txt
           cd $env:RUNNER_TEMP/dist-out
           git init -q -b dist
           git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
@@ -166,7 +183,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dist
 
       - name: Upload package
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]')
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]') || contains(github.event.head_commit.message, '[nexus]')
         uses: actions/upload-artifact@v4
         with:
           name: ThaneStipend
